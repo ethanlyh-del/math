@@ -273,11 +273,39 @@
     <b>只有一種底數的工具，照樣能算出任何底數的答案。</b>
   </div>
 
+  <div class="plain">
+    <b>另一種看法：全部換成「10 的幾次方」</b><br>
+    計算機上的 log<sub>10</sub> 2 = 0.3010，意思是 2 ≈ 10<sup>0.3010</sup>；log<sub>10</sub> 4096 = 3.6124，意思是 4096 ≈ 10<sup>3.6124</sup>。
+  </div>
+  <div class="eqline">
+    2<sup>x</sup> = 4096<br><br>
+    把 2 和 4096 都換成 10 的幾次方：<br>
+    　(10<sup>0.3010</sup>)<sup>x</sup> = 10<sup>3.6124</sup><br><br>
+    左邊用指數的規則二（次方再次方，指數相乘）：<br>
+    　10<sup>0.3010 × x</sup> = 10<sup>3.6124</sup><br><br>
+    兩邊都是 10 的幾次方，次方數要一樣：<br>
+    　0.3010 × x = 3.6124<br>
+    　x = 3.6124 ÷ 0.3010 ≈ 12
+  </div>
+  <div class="plain">
+    兩種想法最後都是同一個除法：log<sub>10</sub> 4096 ÷ log<sub>10</sub> 2。
+  </div>
+
   <div class="route">
     <span class="tag">換底</span>
     <span style="font-family:'JetBrains Mono',monospace;font-size:1.1rem">log<sub>a</sub> M = log<sub>c</sub> M ÷ log<sub>c</sub> a</span><br><br>
     要算以 a 為底的 log，可以換成以任何一個底數 c 來算，只要把兩個以 c 為底的 log 相除。<br>
     這一條不是新規則，是規則三推出來的結果。
+  </div>
+
+  <div class="plain">
+    <b>為什麼底數不一樣，也可以換</b><br><br>
+    任何正數都可以寫成 10 的幾次方。y = 10<sup>x</sup> 的圖形從貼近 0 的地方一路往上，每一個正數都會經過，所以一定有某個次方讓 10 的這個次方等於 2，大約是 0.3010。也就是說，一個 2 相當於 10 的 0.3010 次方。<br><br>
+    8 是 3 個 2 相乘，每個 2 相當於 10 的 0.3010 次方，所以 8 相當於 10 的 3 × 0.3010 = 0.903 次方。計算機按 log<sub>10</sub> 8，得到的正是 0.903。<br><br>
+    反過來想：4096 相當於 10 的 3.6124 次方，每個 2 占了 0.3010，所以 4096 裡有 3.6124 ÷ 0.3010 ≈ 12 個 2。這就是 log<sub>2</sub> 4096 = log<sub>10</sub> 4096 ÷ log<sub>10</sub> 2。<br><br>
+    這跟換單位是同一個道理。一張桌子長 120 公分，一把尺長 30 公分，桌子是 120 ÷ 30 = 4 把尺長；改用公尺量，桌子 1.2 公尺、尺 0.3 公尺，1.2 ÷ 0.3 還是 4。用哪一種單位量，相除的結果都一樣。<br>
+<div class="scroller" style="margin:10px 0 12px"><table style="font-family:inherit"><tr><th>量桌子</th><th>換底</th></tr><tr><td style="text-align:left">要量的東西：桌子</td><td style="text-align:left">4096</td></tr><tr><td style="text-align:left">想知道「有幾把」的那把尺</td><td style="text-align:left">2（4096 裡有幾個 2）</td></tr><tr><td style="text-align:left">拿來量的單位：公分</td><td style="text-align:left">底數 10</td></tr><tr><td style="text-align:left">桌子量出來：120 公分</td><td style="text-align:left">log<sub>10</sub> 4096 = 3.6124</td></tr><tr><td style="text-align:left">尺量出來：30 公分</td><td style="text-align:left">log<sub>10</sub> 2 = 0.3010</td></tr><tr><td style="text-align:left">桌子是幾把尺長：120 ÷ 30 = 4</td><td style="text-align:left">4096 裡有幾個 2：3.6124 ÷ 0.3010 ≈ 12</td></tr></table></div>
+    換底也是：用以 10 為底的 log 量出來相除，或用其他底數的 log 量出來相除，答案都一樣。例如計算機上的 ln 是以 e（約 2.718）為底的 log，叫做自然對數，ln 4096 ÷ ln 2 算出來也是 12。
   </div>
 
   <div class="reveal">
