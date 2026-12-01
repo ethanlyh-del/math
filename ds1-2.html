@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<title>把生活畫成資料</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light only;
+    --paper:#FBFAF7;--grid:#DCE6EF;--grid-strong:#C3D3E0;--ink:#22303C;--ink-soft:#5B6B77;
+    --coral:#E8593F;--teal:#0E9C8B;--violet:#7A5CC7;--gold:#E0A32E;
+    --coral-tint:#FBE4DE;--teal-tint:#DCF1EE;--violet-tint:#EAE3F7;--gold-tint:#F8ECCF;--no:#C4574E;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;color-scheme:light only;background:#FBFAF7}
+  body{font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:26px 26px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 80px}
+  header{padding:50px 0 24px}
+  h1{font-size:clamp(1.9rem,6.2vw,2.7rem);font-weight:900;line-height:1.18;letter-spacing:-.01em}
+  h1 .hl{position:relative;white-space:nowrap}
+  h1 .hl::after{content:"";position:absolute;left:-2px;right:-2px;bottom:.08em;height:.34em;background:var(--gold-tint);z-index:-1;transform:rotate(-1deg)}
+  .card{background:#fff;border:1.5px solid var(--grid-strong);border-radius:16px;padding:24px 22px 26px;margin:18px 0;box-shadow:4px 5px 0 rgba(34,48,60,.05)}
+  h2{font-size:1.28rem;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
+  .desc{color:var(--ink-soft);margin:8px 0 16px;font-size:1rem}
+  .ask{background:var(--coral-tint);border-left:4px solid var(--coral);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-weight:500}
+  .ask::before{content:"❓ "}
+  .plain{background:#F3F6F9;border-radius:10px;padding:12px 16px;margin-top:12px;font-size:.96rem}
+  .plain b{color:var(--ink)}
+  .note{font-size:.9rem;color:var(--ink-soft);margin-top:12px;padding-left:14px;border-left:3px solid var(--gold)}
+  .route{background:var(--violet-tint);border:1.5px solid var(--violet);border-radius:14px;padding:15px 18px;margin:16px 0;font-weight:500}
+  .route b{color:var(--violet)}
+  .route .tag{display:block;font-size:.76rem;letter-spacing:.16em;color:var(--violet);font-weight:800;margin-bottom:6px}
+  svg{display:block;width:100%;height:auto}
+  .fig{background:#fff;border:1.5px solid var(--grid);border-radius:12px;padding:14px;margin-bottom:8px}
+  .toggle{display:flex;gap:8px;margin:2px 0 14px;flex-wrap:wrap}
+  .tbtn{border:1.5px solid var(--grid-strong);background:#fff;border-radius:11px;padding:8px 14px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--ink);transition:.15s;font-family:inherit}
+  .tbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .slider-row{display:flex;align-items:center;gap:13px;margin:8px 0}
+  .slabel{font-size:.9rem;font-weight:700;min-width:62px}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:8px;border-radius:8px;background:var(--grid-strong);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--coral);cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--coral);cursor:pointer}
+  .val{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.05rem;min-width:72px;text-align:right;color:var(--coral)}
+  .readout{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:"JetBrains Mono",monospace;font-size:1.02rem;margin-top:8px}
+  table{border-collapse:collapse;width:100%;font-family:"JetBrains Mono",monospace;font-size:.95rem;margin-top:10px}
+  th,td{border:1.5px solid var(--grid-strong);padding:8px 6px;text-align:center}
+  th{background:#F3F6F9;font-weight:700;font-size:.82rem}
+  .reveal{border:1.5px solid var(--grid-strong);border-radius:12px;padding:14px 16px;margin-top:14px;cursor:pointer;background:#fff;text-align:center;transition:.15s}
+  .reveal:hover{border-color:var(--violet)}
+  .rq{font-weight:700;color:var(--violet);font-size:.96rem}
+  .ra{display:none;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--grid-strong)}
+  .reveal.on .ra{display:block}
+  .reveal.on .rq{color:var(--ink-soft)}
+  .expand{font-family:"JetBrains Mono",monospace;font-size:1.02rem;line-height:2;text-align:left}
+  .expand b{color:var(--violet)}
+  .eqline{font-family:"JetBrains Mono",monospace;font-size:1.05rem;line-height:2.1;background:#F3F6F9;border-radius:10px;padding:14px 16px;margin-top:12px;overflow-x:auto}
+  .eqline .cmt{color:var(--ink-soft);font-size:.85rem;font-family:"Noto Sans TC",sans-serif}
+  .eqline b{color:var(--violet)}
+  .plus{color:var(--coral);font-weight:700}
+  .minus{color:var(--teal);font-weight:700}
+  .eqbig{font-family:"JetBrains Mono",monospace;font-size:1.14rem;font-weight:700;text-align:center;background:var(--violet-tint);border-radius:12px;padding:16px;margin-top:12px;color:var(--violet)}
+  .drill{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+  .dcard{border:1.5px solid var(--grid-strong);border-radius:13px;padding:14px 16px;background:#fff;cursor:pointer;user-select:none;transition:.15s}
+  .dcard:hover{border-color:var(--violet)}
+  .dq{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.05rem}
+  .dhint{font-size:.78rem;color:var(--violet);font-weight:700;margin-top:6px}
+  .da{display:none;margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--grid-strong);font-size:.92rem;color:var(--ink-soft);text-align:left}
+  .da .r{font-family:"JetBrains Mono",monospace;color:var(--ink);font-size:1.02rem;font-weight:700;display:block;margin-bottom:5px}
+  .dcard.on .da{display:block}
+  .dcard.on .dhint{display:none}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:600px){.two{grid-template-columns:1fr}}
+  .col{border:1.5px solid var(--grid-strong);border-radius:13px;padding:15px 16px;background:#fff}
+  .col.a{border-color:var(--teal)}
+  .col.b{border-color:var(--violet)}
+  .colh{font-weight:800;font-size:.98rem;margin-bottom:8px}
+  .col.a .colh{color:var(--teal)} .col.b .colh{color:var(--violet)}
+  .colf{font-family:"JetBrains Mono",monospace;font-size:1.06rem;font-weight:700;margin-bottom:8px}
+  .colt{font-size:.9rem;color:var(--ink-soft);line-height:1.65}
+  .work{border:2px dashed var(--grid-strong);border-radius:12px;background:#fff;margin-top:12px;
+    background-image:repeating-linear-gradient(transparent,transparent 33px,#EEF3F7 33px,#EEF3F7 34px);}
+  .work.h180{height:180px} .work.h220{height:220px}
+  .cliff{background:#fff;border:2px dashed var(--coral);border-radius:14px;padding:18px;margin-top:14px}
+  .cliff h4{color:var(--coral);font-weight:800;margin-bottom:6px}
+
+  .fbox{text-align:center;padding:20px 10px 16px;background:#F7F4FD;border-radius:14px;margin:14px 0}
+  .fml{display:inline-flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;
+    font-weight:700;font-size:1.45rem;color:var(--ink)}
+  .frac{display:inline-flex;flex-direction:column;align-items:center}
+  .frac .num{padding:0 12px 5px;border-bottom:3px solid var(--ink);white-space:nowrap}
+  .frac .den{padding-top:5px}
+  .rad{display:inline-flex;align-items:flex-start;color:var(--teal)}
+  .rad .sg{font-size:1.5rem;line-height:.95;margin-right:1px}
+  .rad .bd{border-top:2.5px solid var(--teal);padding:3px 3px 0 2px}
+  .step{background:#F3F6F9;border-radius:12px;padding:14px 16px;margin:10px 0;
+    font-family:"JetBrains Mono",monospace;font-size:1.05rem;line-height:2}
+  .step .lab{font-family:"Noto Sans TC",sans-serif;font-size:.86rem;color:var(--ink-soft);font-weight:700}
+  .four{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:8px}
+  @media(max-width:560px){.four{grid-template-columns:1fr}}
+  .fcard{border:1.5px solid var(--grid-strong);border-radius:13px;padding:13px 15px;background:#fff}
+  .fcard h4{font-size:1rem;font-weight:800;color:var(--violet);margin-bottom:5px}
+  .fcard p{font-size:.92rem;color:var(--ink-soft);line-height:1.7}
+  .hint{border:1.5px dashed var(--teal);border-radius:12px;padding:11px 15px;margin:12px 0;
+    cursor:pointer;background:#F2FAF8;user-select:none;transition:.15s}
+  .hint:hover{background:#E8F6F2}
+  .hint .ht{font-weight:700;color:var(--teal);font-size:.93rem}
+  .hint .ht::before{content:"＋ "}
+  .hint.on .ht::before{content:"− "}
+  .hint .hb{display:none;margin-top:10px;font-size:.94rem;line-height:1.95;color:var(--ink)}
+  .hint.on .hb{display:block}
+  .hint .hb .eq{font-family:"JetBrains Mono",monospace;font-size:1rem}
+  .ifr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+    font-size:.86em;line-height:1.15;margin:0 2px}
+  .ifr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+  .ifr>span:last-child{padding:2px 4px 0}
+  .eqline.frl{line-height:2.5}
+
+  .review{border:1.5px solid var(--gold);border-radius:12px;padding:11px 15px;margin:12px 0;background:#FFFBF1;cursor:pointer;user-select:none;transition:.15s}
+  .review:hover{background:#FDF4DE}
+  .review .rvt{font-weight:700;color:#9A6B12;font-size:.93rem}
+  .review .rvt::before{content:"▸ "}
+  .review.on .rvt::before{content:"▾ "}
+  .review .rvb{display:none;margin-top:10px;font-size:.94rem;line-height:1.95;color:var(--ink)}
+  .review.on .rvb{display:block}
+  .review .rvb .eq{font-family:"JetBrains Mono",monospace;font-size:1rem}
+  .review .rvb .lb{display:inline-block;font-size:.78rem;font-weight:800;color:#9A6B12;letter-spacing:.08em;margin-right:6px}
+
+  .upstream{background:#fff;border:1.5px solid var(--violet);border-radius:16px;padding:22px 22px 18px;margin:18px 0;box-shadow:4px 5px 0 rgba(34,48,60,.05)}
+  .upstream h2{color:var(--violet);margin-bottom:10px}
+  .upstream p{margin:0 0 10px;font-size:1rem;line-height:1.85}
+  .upstream p b{color:var(--violet)}
+
+  .sortbox{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+  .sitem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--grid-strong);border-radius:10px;padding:10px 14px;cursor:pointer;user-select:none;transition:.15s}
+  .sitem .st{font-size:.85rem;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;background:#EEF2F5;color:var(--ink-soft)}
+  .sitem.v{border-color:var(--teal);background:#F2FAF8}.sitem.v .st{background:var(--teal);color:#fff}
+  .sitem.n{border-color:var(--grid-strong);background:#F7F7F7}.sitem.n .st{background:#9AA5AE;color:#fff}
+  .count{margin-top:10px;font-size:.92rem;color:var(--ink-soft)}
+  .term{background:var(--gold-tint);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+  .term b{color:#8A5A00}
+  .linkbtn{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:10px;background:var(--violet);color:#fff;text-decoration:none;font-weight:700}
+  .qlist{margin:10px 0 0 1.2em}.qlist li{margin:6px 0}
+  .fig{margin-top:12px}.fig svg{width:100%;height:auto;display:block}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{border:1.5px solid var(--violet);background:#fff;color:var(--violet);border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem}
+  .btn.on{background:var(--violet);color:#fff}
+  .src{font-size:.82rem;color:var(--ink-soft);margin-top:8px}
+  .steps5{counter-reset:s;list-style:none;margin-top:10px}
+  .steps5 li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--grid)}
+  .steps5 li::before{content:counter(s);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--violet);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+  table.pl{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+  table.pl td,table.pl th{border:1px solid var(--grid-strong);padding:8px 10px;text-align:left;vertical-align:top;background:#fff}
+  table.pl th{background:var(--violet-tint);color:var(--violet);white-space:nowrap}
+
+  .tag.grp{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.06em;color:#fff;background:#7A5CC7;border-radius:999px;padding:2px 10px;margin-right:8px;vertical-align:3px}
+
+  .gbox{background:#F3EFFC;border:1.5px solid #7A5CC7;border-radius:12px;padding:10px 14px;margin:10px 0 12px;font-size:.95rem}
+  .gbox b.t{color:#5B3FA8}
+  .gbox ol{margin:6px 0 0 1.3em}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><span class="hl">把生活畫成資料</span></h1>
+  <div style="background:var(--violet-tint);border:1.5px solid var(--violet);border-radius:14px;padding:15px 18px;margin-top:18px;font-weight:500">本堂重點：<b>資料分析的第一步不是計算，而是決定要記錄什麼。會變的事情才值得記錄，記錄下來的變化就是資料。</b></div>
+</header>
+
+<section class="card">
+  <h2>線上一起討論的約定</h2>
+  <p class="desc">接下來會常常兩三個人一組討論。怎樣的討論讓人想參與，怎樣的會讓人不想說話？</p>
+  <div class="two">
+    <div class="col a"><div class="colh">喜歡的討論</div><div class="colt">寫出一個以前參加過、覺得很好的討論，它好在哪裡？</div></div>
+    <div class="col b"><div class="colh">不喜歡的討論</div><div class="colt">寫出一個讓人不想參與的討論，問題出在哪裡？</div></div>
+  </div>
+  <div class="ask">在留言區打出來，或開麥克風說。最後把全班的回答整理成幾條約定，例如「每個人都說到話」、「先聽完再回應」、「卡住可以直接說」。</div>
+</section>
+
+<section class="card">
+  <h2>Dear Data：兩個人一年的資料明信片</h2>
+  <p class="desc">Giorgia Lupi 住在紐約，Stefanie Posavec 住在倫敦，兩個人都是設計資料圖的設計師。2014 年 9 月到 2015 年 9 月，兩人每週選一個主題，各自記錄自己一週的生活，再手繪成一張明信片寄給對方。一年下來，總共 52 週、104 張明信片。</p>
+  <a class="linkbtn" href="https://www.dear-data.com/" target="_blank" rel="noopener">Dear Data 網站</a>
+  <a class="linkbtn" href="https://www.youtube.com/watch?v=iqaVe1MCTlA" target="_blank" rel="noopener" style="margin-left:6px">Big Bang Data 影片（英文）</a>
+  <div class="ask">看完影片：兩位設計師為什麼要用手畫、用寄明信片的方式交換資料？</div>
+  <p class="desc" style="margin-top:14px">明信片的正面是手畫的資料圖，背面寫著<b>圖例</b>，說明每一個符號、顏色、大小代表什麼。兩個人記錄的是同一個主題，畫出來的樣子卻完全不同。</p>
+  <div class="term"><b>圖例</b>：說明圖上每一種符號、顏色、大小各代表什麼的說明表。看資料圖的時候，要先讀圖例，才知道怎麼讀圖。</div>
+</section>
+
+<section class="card">
+  <h2>先看一張示範明信片</h2>
+  <p class="desc">這是一張示範用的明信片，記錄一個人一天喝的每一杯東西（示意資料）。先遮住圖例，猜猜看每個圓代表什麼；再打開圖例對照。</p>
+  <div class="btnrow"><button class="btn" id="lgBtn">打開圖例</button></div>
+  <div class="fig"><svg id="pc" viewBox="0 0 360 230"></svg></div>
+  <div id="lg" style="display:none" class="plain">
+    <b>圖例</b><br>
+    由左到右是一天的時間，從早上 7 點到晚上 10 點。<br>
+    一個圓是一杯。顏色是種類：<span style="color:#2B7BB9;font-weight:700">藍色是水</span>、<span style="color:#B8860B;font-weight:700">黃色是茶</span>、<span style="color:#8E44AD;font-weight:700">紫色是含糖飲料</span>。<br>
+    小圓是小杯，大圓是大杯。<br>
+    外面多一圈，代表是跟朋友一起喝的。
+  </div>
+  <div class="ask">這張圖記錄了幾個變數？</div>
+  <div class="reveal"><div class="rq">點開對答案</div><div class="ra" style="text-align:left">
+    四個：喝的時間、種類、杯子大小、跟誰一起喝。<br>
+    同時記錄好幾個變數的資料，叫做<b>多變數資料</b>。只記錄一個變數，例如只記一天喝了幾杯，叫做<b>單變數資料</b>。<br><br>
+    從這張圖可以讀出：含糖飲料都是跟朋友一起喝的，而且都是大杯。只記「一天喝了幾杯」的話，就看不出這件事。
+  </div></div>
+</section>
+
+<section class="card">
+  <h2><span class="tag grp">小組討論</span>讀一組真的明信片</h2>
+  <p class="desc">四個主題各有一組明信片，每組是兩個人同一週各畫的一張：一週的抱怨、一週的笑聲、一週的手機、一週看到的美。</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px"><a class="linkbtn" href="https://www.dear-data.com/week-07" target="_blank" rel="noopener">一週的抱怨</a><a class="linkbtn" href="https://www.dear-data.com/week-42-a-week-of-laughter" target="_blank" rel="noopener">一週的笑聲</a><a class="linkbtn" href="https://www.dear-data.com/week-08-1" target="_blank" rel="noopener">一週的手機</a><a class="linkbtn" href="https://www.dear-data.com/week-39-a-week-of-beauty" target="_blank" rel="noopener">一週看到的美</a></div>
+  <p class="src">每個按鈕打開 Dear Data 網站上那一週的頁面，兩個人的明信片正面和背面都在上面。網站是英文的，明信片上的圖例也是英文。背面圖例的中文翻譯版，課堂上另外提供。</p>
+  <div class="gbox"><b class="t">小組討論：15 分鐘</b><br>討論內容：<ol><li>同主題的人一組，一起讀那一組明信片。</li><li>逐一討論下面五個問題，每個人把答案填進表單。</li></ol></div><div class="ask">討論的五個問題：</div>
+  <ol class="qlist">
+    <li>這張圖在記錄什麼？</li>
+    <li>對照圖例，在明信片正面找到每一種符號。這個圖例設計得好讀嗎？怎樣會更清楚？</li>
+    <li>圖上有哪一個規律或事實讓人意外？</li>
+    <li>這張圖記錄了哪幾個變數？</li>
+    <li>同一個主題，兩個人畫的有什麼不同、有什麼相同？</li>
+  </ol>
+  <p class="src">明信片來源：Dear Data（Giorgia Lupi、Stefanie Posavec）。</p>
+  <div class="plain"><b>各組報告：約 17 分鐘</b><br>小組討論結束後，回到全班。每組派一人報告 3 分鐘，說兩件事：<ol class="qlist"><li>一個從明信片讀到的發現。</li><li>一個很難讀的地方，以及怎樣會更清楚。</li></ol>四組報告完，全班一起想：四個主題的明信片，有什麼共同的地方？</div>
+</section>
+
+<section class="card">
+  <h2>同一個主題，為什麼畫得不一樣</h2>
+  <p class="desc">兩個人記錄同一個主題，卻選了不同的變數、不同的畫法。</p>
+  <div class="reveal"><div class="rq">點開看看</div><div class="ra" style="text-align:left">
+    要記錄哪些變數、用顏色還是形狀、按時間排還是按種類排，都是畫圖的人自己的選擇。<br>
+    選擇不同，看到的故事就不同。資料分析的每一步都要做選擇，這些選擇沒有標準答案，但要說得出為什麼這樣選。
+  </div></div>
+</section>
+
+</div>
+<script>
+document.querySelectorAll('.reveal').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('on')));
+
+(function(){
+  const D=[[7.5, "w", 1, 0], [9, "t", 2, 0], [10.5, "w", 1, 0], [12.5, "d", 2, 1], [13, "w", 1, 1], [15, "t", 1, 0], [16.5, "d", 2, 1], [18.5, "w", 2, 0], [20, "t", 1, 0], [21.5, "w", 1, 0]];
+  const C={w:'#2B7BB9',t:'#B8860B',d:'#8E44AD'};
+  const X=h=>30+(h-7)/(22-7)*300;
+  let s='<rect x="4" y="4" width="352" height="222" rx="10" fill="#FFFDF7" stroke="#C3D3E0" stroke-width="2"/>';
+  s+='<line x1="30" y1="170" x2="330" y2="170" stroke="#22303C" stroke-width="1.5"/>';
+  [7,10,13,16,19,22].forEach(h=>{s+=`<line x1="${X(h)}" y1="166" x2="${X(h)}" y2="174" stroke="#22303C"/><text class="lgt" x="${X(h)}" y="192" font-size="11" text-anchor="middle" fill="#5B6B77" style="display:none">${h}:00</text>`});
+  D.forEach((d,i)=>{const r=d[2]==2?13:8,y=i%2?110:135;
+    s+=`<circle cx="${X(d[0])}" cy="${y}" r="${r}" fill="${C[d[1]]}" opacity=".88"/>`;
+    if(d[3]) s+=`<circle cx="${X(d[0])}" cy="${y}" r="${r+5}" fill="none" stroke="${C[d[1]]}" stroke-width="2"/>`;
+    s+=`<line x1="${X(d[0])}" y1="${y+r}" x2="${X(d[0])}" y2="170" stroke="#C3D3E0" stroke-dasharray="2 3"/>`;});
+  s+='<text x="180" y="30" font-size="13" text-anchor="middle" fill="#22303C" font-weight="700">一天喝的每一杯</text>';
+  document.getElementById('pc').innerHTML=s;
+  const b=document.getElementById('lgBtn');
+  b.addEventListener('click',()=>{const on=b.classList.toggle('on');b.textContent=on?'遮住圖例':'打開圖例';
+    document.getElementById('lg').style.display=on?'block':'none';
+    document.querySelectorAll('.lgt').forEach(t=>t.style.display=on?'block':'none');});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<title>規劃資料收集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light only;
+    --paper:#FBFAF7;--grid:#DCE6EF;--grid-strong:#C3D3E0;--ink:#22303C;--ink-soft:#5B6B77;
+    --coral:#E8593F;--teal:#0E9C8B;--violet:#7A5CC7;--gold:#E0A32E;
+    --coral-tint:#FBE4DE;--teal-tint:#DCF1EE;--violet-tint:#EAE3F7;--gold-tint:#F8ECCF;--no:#C4574E;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;color-scheme:light only;background:#FBFAF7}
+  body{font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:26px 26px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 80px}
+  header{padding:50px 0 24px}
+  h1{font-size:clamp(1.9rem,6.2vw,2.7rem);font-weight:900;line-height:1.18;letter-spacing:-.01em}
+  h1 .hl{position:relative;white-space:nowrap}
+  h1 .hl::after{content:"";position:absolute;left:-2px;right:-2px;bottom:.08em;height:.34em;background:var(--gold-tint);z-index:-1;transform:rotate(-1deg)}
+  .card{background:#fff;border:1.5px solid var(--grid-strong);border-radius:16px;padding:24px 22px 26px;margin:18px 0;box-shadow:4px 5px 0 rgba(34,48,60,.05)}
+  h2{font-size:1.28rem;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
+  .desc{color:var(--ink-soft);margin:8px 0 16px;font-size:1rem}
+  .ask{background:var(--coral-tint);border-left:4px solid var(--coral);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-weight:500}
+  .ask::before{content:"❓ "}
+  .plain{background:#F3F6F9;border-radius:10px;padding:12px 16px;margin-top:12px;font-size:.96rem}
+  .plain b{color:var(--ink)}
+  .note{font-size:.9rem;color:var(--ink-soft);margin-top:12px;padding-left:14px;border-left:3px solid var(--gold)}
+  .route{background:var(--violet-tint);border:1.5px solid var(--violet);border-radius:14px;padding:15px 18px;margin:16px 0;font-weight:500}
+  .route b{color:var(--violet)}
+  .route .tag{display:block;font-size:.76rem;letter-spacing:.16em;color:var(--violet);font-weight:800;margin-bottom:6px}
+  svg{display:block;width:100%;height:auto}
+  .fig{background:#fff;border:1.5px solid var(--grid);border-radius:12px;padding:14px;margin-bottom:8px}
+  .toggle{display:flex;gap:8px;margin:2px 0 14px;flex-wrap:wrap}
+  .tbtn{border:1.5px solid var(--grid-strong);background:#fff;border-radius:11px;padding:8px 14px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--ink);transition:.15s;font-family:inherit}
+  .tbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .slider-row{display:flex;align-items:center;gap:13px;margin:8px 0}
+  .slabel{font-size:.9rem;font-weight:700;min-width:62px}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:8px;border-radius:8px;background:var(--grid-strong);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--coral);cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--coral);cursor:pointer}
+  .val{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.05rem;min-width:72px;text-align:right;color:var(--coral)}
+  .readout{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:"JetBrains Mono",monospace;font-size:1.02rem;margin-top:8px}
+  table{border-collapse:collapse;width:100%;font-family:"JetBrains Mono",monospace;font-size:.95rem;margin-top:10px}
+  th,td{border:1.5px solid var(--grid-strong);padding:8px 6px;text-align:center}
+  th{background:#F3F6F9;font-weight:700;font-size:.82rem}
+  .reveal{border:1.5px solid var(--grid-strong);border-radius:12px;padding:14px 16px;margin-top:14px;cursor:pointer;background:#fff;text-align:center;transition:.15s}
+  .reveal:hover{border-color:var(--violet)}
+  .rq{font-weight:700;color:var(--violet);font-size:.96rem}
+  .ra{display:none;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--grid-strong)}
+  .reveal.on .ra{display:block}
+  .reveal.on .rq{color:var(--ink-soft)}
+  .expand{font-family:"JetBrains Mono",monospace;font-size:1.02rem;line-height:2;text-align:left}
+  .expand b{color:var(--violet)}
+  .eqline{font-family:"JetBrains Mono",monospace;font-size:1.05rem;line-height:2.1;background:#F3F6F9;border-radius:10px;padding:14px 16px;margin-top:12px;overflow-x:auto}
+  .eqline .cmt{color:var(--ink-soft);font-size:.85rem;font-family:"Noto Sans TC",sans-serif}
+  .eqline b{color:var(--violet)}
+  .plus{color:var(--coral);font-weight:700}
+  .minus{color:var(--teal);font-weight:700}
+  .eqbig{font-family:"JetBrains Mono",monospace;font-size:1.14rem;font-weight:700;text-align:center;background:var(--violet-tint);border-radius:12px;padding:16px;margin-top:12px;color:var(--violet)}
+  .drill{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+  .dcard{border:1.5px solid var(--grid-strong);border-radius:13px;padding:14px 16px;background:#fff;cursor:pointer;user-select:none;transition:.15s}
+  .dcard:hover{border-color:var(--violet)}
+  .dq{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.05rem}
+  .dhint{font-size:.78rem;color:var(--violet);font-weight:700;margin-top:6px}
+  .da{display:none;margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--grid-strong);font-size:.92rem;color:var(--ink-soft);text-align:left}
+  .da .r{font-family:"JetBrains Mono",monospace;color:var(--ink);font-size:1.02rem;font-weight:700;display:block;margin-bottom:5px}
+  .dcard.on .da{display:block}
+  .dcard.on .dhint{display:none}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:600px){.two{grid-template-columns:1fr}}
+  .col{border:1.5px solid var(--grid-strong);border-radius:13px;padding:15px 16px;background:#fff}
+  .col.a{border-color:var(--teal)}
+  .col.b{border-color:var(--violet)}
+  .colh{font-weight:800;font-size:.98rem;margin-bottom:8px}
+  .col.a .colh{color:var(--teal)} .col.b .colh{color:var(--violet)}
+  .colf{font-family:"JetBrains Mono",monospace;font-size:1.06rem;font-weight:700;margin-bottom:8px}
+  .colt{font-size:.9rem;color:var(--ink-soft);line-height:1.65}
+  .work{border:2px dashed var(--grid-strong);border-radius:12px;background:#fff;margin-top:12px;
+    background-image:repeating-linear-gradient(transparent,transparent 33px,#EEF3F7 33px,#EEF3F7 34px);}
+  .work.h180{height:180px} .work.h220{height:220px}
+  .cliff{background:#fff;border:2px dashed var(--coral);border-radius:14px;padding:18px;margin-top:14px}
+  .cliff h4{color:var(--coral);font-weight:800;margin-bottom:6px}
+
+  .fbox{text-align:center;padding:20px 10px 16px;background:#F7F4FD;border-radius:14px;margin:14px 0}
+  .fml{display:inline-flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;
+    font-weight:700;font-size:1.45rem;color:var(--ink)}
+  .frac{display:inline-flex;flex-direction:column;align-items:center}
+  .frac .num{padding:0 12px 5px;border-bottom:3px solid var(--ink);white-space:nowrap}
+  .frac .den{padding-top:5px}
+  .rad{display:inline-flex;align-items:flex-start;color:var(--teal)}
+  .rad .sg{font-size:1.5rem;line-height:.95;margin-right:1px}
+  .rad .bd{border-top:2.5px solid var(--teal);padding:3px 3px 0 2px}
+  .step{background:#F3F6F9;border-radius:12px;padding:14px 16px;margin:10px 0;
+    font-family:"JetBrains Mono",monospace;font-size:1.05rem;line-height:2}
+  .step .lab{font-family:"Noto Sans TC",sans-serif;font-size:.86rem;color:var(--ink-soft);font-weight:700}
+  .four{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:8px}
+  @media(max-width:560px){.four{grid-template-columns:1fr}}
+  .fcard{border:1.5px solid var(--grid-strong);border-radius:13px;padding:13px 15px;background:#fff}
+  .fcard h4{font-size:1rem;font-weight:800;color:var(--violet);margin-bottom:5px}
+  .fcard p{font-size:.92rem;color:var(--ink-soft);line-height:1.7}
+  .hint{border:1.5px dashed var(--teal);border-radius:12px;padding:11px 15px;margin:12px 0;
+    cursor:pointer;background:#F2FAF8;user-select:none;transition:.15s}
+  .hint:hover{background:#E8F6F2}
+  .hint .ht{font-weight:700;color:var(--teal);font-size:.93rem}
+  .hint .ht::before{content:"＋ "}
+  .hint.on .ht::before{content:"− "}
+  .hint .hb{display:none;margin-top:10px;font-size:.94rem;line-height:1.95;color:var(--ink)}
+  .hint.on .hb{display:block}
+  .hint .hb .eq{font-family:"JetBrains Mono",monospace;font-size:1rem}
+  .ifr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+    font-size:.86em;line-height:1.15;margin:0 2px}
+  .ifr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+  .ifr>span:last-child{padding:2px 4px 0}
+  .eqline.frl{line-height:2.5}
+
+  .review{border:1.5px solid var(--gold);border-radius:12px;padding:11px 15px;margin:12px 0;background:#FFFBF1;cursor:pointer;user-select:none;transition:.15s}
+  .review:hover{background:#FDF4DE}
+  .review .rvt{font-weight:700;color:#9A6B12;font-size:.93rem}
+  .review .rvt::before{content:"▸ "}
+  .review.on .rvt::before{content:"▾ "}
+  .review .rvb{display:none;margin-top:10px;font-size:.94rem;line-height:1.95;color:var(--ink)}
+  .review.on .rvb{display:block}
+  .review .rvb .eq{font-family:"JetBrains Mono",monospace;font-size:1rem}
+  .review .rvb .lb{display:inline-block;font-size:.78rem;font-weight:800;color:#9A6B12;letter-spacing:.08em;margin-right:6px}
+
+  .upstream{background:#fff;border:1.5px solid var(--violet);border-radius:16px;padding:22px 22px 18px;margin:18px 0;box-shadow:4px 5px 0 rgba(34,48,60,.05)}
+  .upstream h2{color:var(--violet);margin-bottom:10px}
+  .upstream p{margin:0 0 10px;font-size:1rem;line-height:1.85}
+  .upstream p b{color:var(--violet)}
+
+  .sortbox{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+  .sitem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--grid-strong);border-radius:10px;padding:10px 14px;cursor:pointer;user-select:none;transition:.15s}
+  .sitem .st{font-size:.85rem;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;background:#EEF2F5;color:var(--ink-soft)}
+  .sitem.v{border-color:var(--teal);background:#F2FAF8}.sitem.v .st{background:var(--teal);color:#fff}
+  .sitem.n{border-color:var(--grid-strong);background:#F7F7F7}.sitem.n .st{background:#9AA5AE;color:#fff}
+  .count{margin-top:10px;font-size:.92rem;color:var(--ink-soft)}
+  .term{background:var(--gold-tint);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+  .term b{color:#8A5A00}
+  .linkbtn{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:10px;background:var(--violet);color:#fff;text-decoration:none;font-weight:700}
+  .qlist{margin:10px 0 0 1.2em}.qlist li{margin:6px 0}
+  .fig{margin-top:12px}.fig svg{width:100%;height:auto;display:block}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{border:1.5px solid var(--violet);background:#fff;color:var(--violet);border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem}
+  .btn.on{background:var(--violet);color:#fff}
+  .src{font-size:.82rem;color:var(--ink-soft);margin-top:8px}
+  .steps5{counter-reset:s;list-style:none;margin-top:10px}
+  .steps5 li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--grid)}
+  .steps5 li::before{content:counter(s);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--violet);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+  table.pl{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+  table.pl td,table.pl th{border:1px solid var(--grid-strong);padding:8px 10px;text-align:left;vertical-align:top;background:#fff}
+  table.pl th{background:var(--violet-tint);color:var(--violet);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><span class="hl">規劃自己的<br>資料收集</span></h1>
+  <div style="background:var(--violet-tint);border:1.5px solid var(--violet);border-radius:14px;padding:15px 18px;margin-top:18px;font-weight:500">本堂重點：<b>資料分析的第一步不是計算，而是決定要記錄什麼。會變的事情才值得記錄，記錄下來的變化就是資料。</b></div>
+</header>
+
+<section class="card">
+  <h2>資料分析的五個步驟</h2>
+  <p class="desc">從一個問題到說出發現，資料分析大致會經過五個步驟。走到後面發現問題，常常要回到前面修改，所以它是一個循環。</p>
+  <div class="fig"><svg id="cyc" viewBox="0 0 340 300"></svg></div>
+  <ol class="steps5">
+    <li><b>提出問題</b>：想知道什麼？</li>
+    <li><b>收集與整理資料</b>：記錄哪些變數、怎麼記、記多久。</li>
+    <li><b>建立模型</b>：選擇一種畫法，把資料畫成圖，讓規律看得見。</li>
+    <li><b>分析</b>：圖上看得出什麼規律？有沒有意外的地方？</li>
+    <li><b>說出發現</b>：讓別人看懂，並說明根據。</li>
+  </ol>
+  <div class="term"><b>模型</b>：用簡化的方式表示真實世界的東西，只留下想看的部分。地圖是城市的模型，資料圖是資料的模型：明信片只畫出幾個變數，卻讓人一眼看出規律。</div>
+  
+</section>
+
+<section class="card">
+  <h2>兩個學生的題目</h2>
+  <p class="desc">學生自己做的 Dear Data 明信片，題目都來自自己的生活：</p>
+  <div class="plain"><b>和狗的互動</b><br>每次跟家裡的狗互動，記下做了什麼，以及狗的反應。</div>
+  <div class="plain"><b>一天收到的生日祝福</b><br>生日那天，每收到一則祝福，記下時間、是誰、用什麼方式傳來。</div>
+  <div class="ask">這兩個題目各記錄了哪些變數？</div>
+  <div class="reveal"><div class="rq">點開看看</div><div class="ra" style="text-align:left">
+    和狗的互動：做了什麼事（散步、餵食、玩）、狗的反應（搖尾巴、叫、躲起來），也可以加上時間。<br>
+    生日祝福：收到的時間、傳來的人是誰（家人、朋友、同學）、用什麼方式（訊息、電話、當面）。
+  </div></div>
+</section>
+
+<section class="card">
+  <h2>好的題目要通過四個檢查</h2>
+    <ol class="steps5">
+    <li><b>會變嗎？</b></li>
+    <li><b>記得到嗎？</b>不用靠回想，發生的當下就能記下來。</li>
+    <li><b>幾天內會發生夠多次嗎？</b></li>
+    <li><b>願意讓別人看到嗎？</b></li>
+  </ol>
+  <p class="desc">下面三個題目，各有沒有通過檢查？</p>
+  <div class="reveal"><div class="rq">題目甲：一天喝了幾杯水</div><div class="ra" style="text-align:left">四個檢查都通過。還可以多記一個變數，例如是在哪裡喝的，就能看出更多。</div></div>
+  <div class="reveal"><div class="rq">題目乙：這輩子去過幾個國家</div><div class="ra" style="text-align:left">沒通過第一和第三個檢查：幾天之內幾乎不會變，也不會發生。</div></div>
+  <div class="reveal"><div class="rq">題目丙：家人每天什麼時候解鎖手機</div><div class="ra" style="text-align:left">沒通過第四個檢查：這是別人的隱私，要先問過對方願不願意被記錄。資料是誰的、誰同意被記錄，是資料分析一開始就要想的事。</div></div>
+</section>
+
+<section class="card">
+  <h2>做一張自己的 Dear Data 明信片</h2>
+  <p class="desc">Dear Data 的兩位作者，每週選一個主題，把那一週裡每次發生的事都記下來，再把紀錄畫成明信片。例如「一週的抱怨」：每抱怨一次，就記下什麼時候、對誰抱怨、抱怨什麼、有多生氣。</p>
+  <p>接下來要做同樣的事，主題換成自己的生活：</p>
+  <ol class="qlist">
+    <li>從自己的生活裡選一個主題，寫下計畫：
+      <table class="pl" style="margin-top:8px">
+        <tr><th>問題</th><td>想知道什麼？</td></tr>
+        <tr><th>為什麼</th><td>為什麼想知道這件事？</td></tr>
+        <tr><th>變數</th><td>每次要記下哪些東西？至少兩個。</td></tr>
+        <tr><th>怎麼記</th><td>用紙本、手機備忘錄，還是其他方法？什麼時候記？</td></tr>
+        <tr><th>記多久</th><td>記哪幾天？至少 3 天。</td></tr>
+      </table>
+    </li>
+    <li>接下來 3 天，每次發生就記一筆。可以寫在紙上、手機備忘錄，怎麼方便怎麼記，不用整理，也不用畫圖。</li>
+    <li>這些紀錄之後會用來構思畫法，再畫成自己的明信片。</li>
+  </ol>
+  <div class="plain" style="margin-top:12px"><b>一筆紀錄的例子</b><br>主題是「我的抱怨」，一筆紀錄可能是：「週三 晚上 9 點，對妹妹，抱怨她用了我的耳機，有點生氣」。</div>
+</section>
+
+<section class="card" style="border:none;background:transparent;box-shadow:none;padding:0">
+  <div class="cliff">
+    <h4>下一個問題</h4>
+    <p style="margin-top:2px">記了 3 天之後，手上會有一大串紀錄。要怎麼把它畫成一張圖，讓別人不用聽解釋，只看圖和圖例就看得懂？</p>
+  </div>
+</section>
+
+</div>
+<script>
+document.querySelectorAll('.reveal').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('on')));
+
+(function(){
+  const L=['提出問題','收集與整理','建立模型','分析','說出發現'];
+  const cx=170,cy=150,R=105;let s='';
+  const P=L.map((t,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+R*Math.cos(a),cy+R*Math.sin(a)]});
+  s+='<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7A5CC7"/></marker></defs>';
+  P.forEach((p,i)=>{const q=P[(i+1)%5];const dx=q[0]-p[0],dy=q[1]-p[1],d=Math.hypot(dx,dy),k=40/d;
+    s+=`<line x1="${p[0]+dx*k}" y1="${p[1]+dy*k}" x2="${q[0]-dx*k}" y2="${q[1]-dy*k}" stroke="#7A5CC7" stroke-width="2.2" marker-end="url(#ar)"/>`;});
+  P.forEach((p,i)=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="34" fill="#EAE3F7" stroke="#7A5CC7" stroke-width="2"/>`;
+    s+=`<text x="${p[0]}" y="${p[1]-4}" font-size="15" font-weight="800" text-anchor="middle" fill="#7A5CC7">${i+1}</text>`;
+    s+=`<text x="${p[0]}" y="${p[1]+14}" font-size="11.5" text-anchor="middle" fill="#22303C">${L[i]}</text>`;});
+  document.getElementById('cyc').innerHTML=s;
+})();
+
+</script>
+</body>
+</html>

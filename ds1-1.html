@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<title>什麼值得記錄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light only;
+    --paper:#FBFAF7;--grid:#DCE6EF;--grid-strong:#C3D3E0;--ink:#22303C;--ink-soft:#5B6B77;
+    --coral:#E8593F;--teal:#0E9C8B;--violet:#7A5CC7;--gold:#E0A32E;
+    --coral-tint:#FBE4DE;--teal-tint:#DCF1EE;--violet-tint:#EAE3F7;--gold-tint:#F8ECCF;--no:#C4574E;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;color-scheme:light only;background:#FBFAF7}
+  body{font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:26px 26px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 80px}
+  header{padding:50px 0 24px}
+  h1{font-size:clamp(1.9rem,6.2vw,2.7rem);font-weight:900;line-height:1.18;letter-spacing:-.01em}
+  h1 .hl{position:relative;white-space:nowrap}
+  h1 .hl::after{content:"";position:absolute;left:-2px;right:-2px;bottom:.08em;height:.34em;background:var(--gold-tint);z-index:-1;transform:rotate(-1deg)}
+  .card{background:#fff;border:1.5px solid var(--grid-strong);border-radius:16px;padding:24px 22px 26px;margin:18px 0;box-shadow:4px 5px 0 rgba(34,48,60,.05)}
+  h2{font-size:1.28rem;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
+  .desc{color:var(--ink-soft);margin:8px 0 16px;font-size:1rem}
+  .ask{background:var(--coral-tint);border-left:4px solid var(--coral);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-weight:500}
+  .ask::before{content:"❓ "}
+  .plain{background:#F3F6F9;border-radius:10px;padding:12px 16px;margin-top:12px;font-size:.96rem}
+  .plain b{color:var(--ink)}
+  .note{font-size:.9rem;color:var(--ink-soft);margin-top:12px;padding-left:14px;border-left:3px solid var(--gold)}
+  .route{background:var(--violet-tint);border:1.5px solid var(--violet);border-radius:14px;padding:15px 18px;margin:16px 0;font-weight:500}
+  .route b{color:var(--violet)}
+  .route .tag{display:block;font-size:.76rem;letter-spacing:.16em;color:var(--violet);font-weight:800;margin-bottom:6px}
+  svg{display:block;width:100%;height:auto}
+  .fig{background:#fff;border:1.5px solid var(--grid);border-radius:12px;padding:14px;margin-bottom:8px}
+  .toggle{display:flex;gap:8px;margin:2px 0 14px;flex-wrap:wrap}
+  .tbtn{border:1.5px solid var(--grid-strong);background:#fff;border-radius:11px;padding:8px 14px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--ink);transition:.15s;font-family:inherit}
+  .tbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .slider-row{display:flex;align-items:center;gap:13px;margin:8px 0}
+  .slabel{font-size:.9rem;font-weight:700;min-width:62px}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:8px;border-radius:8px;background:var(--grid-strong);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--coral);cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--coral);cursor:pointer}
+  .val{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.05rem;min-width:72px;text-align:right;color:var(--coral)}
+  .readout{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:"JetBrains Mono",monospace;font-size:1.02rem;margin-top:8px}
+  table{border-collapse:collapse;width:100%;font-family:"JetBrains Mono",monospace;font-size:.95rem;margin-top:10px}
+  th,td{border:1.5px solid var(--grid-strong);padding:8px 6px;text-align:center}
+  th{background:#F3F6F9;font-weight:700;font-size:.82rem}
+  .reveal{border:1.5px solid var(--grid-strong);border-radius:12px;padding:14px 16px;margin-top:14px;cursor:pointer;background:#fff;text-align:center;transition:.15s}
+  .reveal:hover{border-color:var(--violet)}
+  .rq{font-weight:700;color:var(--violet);font-size:.96rem}
+  .ra{display:none;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--grid-strong)}
+  .reveal.on .ra{display:block}
+  .reveal.on .rq{color:var(--ink-soft)}
+  .expand{font-family:"JetBrains Mono",monospace;font-size:1.02rem;line-height:2;text-align:left}
+  .expand b{color:var(--violet)}
+  .eqline{font-family:"JetBrains Mono",monospace;font-size:1.05rem;line-height:2.1;background:#F3F6F9;border-radius:10px;padding:14px 16px;margin-top:12px;overflow-x:auto}
+  .eqline .cmt{color:var(--ink-soft);font-size:.85rem;font-family:"Noto Sans TC",sans-serif}
+  .eqline b{color:var(--violet)}
+  .plus{color:var(--coral);font-weight:700}
+  .minus{color:var(--teal);font-weight:700}
+  .eqbig{font-family:"JetBrains Mono",monospace;font-size:1.14rem;font-weight:700;text-align:center;background:var(--violet-tint);border-radius:12px;padding:16px;margin-top:12px;color:var(--violet)}
+  .drill{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+  .dcard{border:1.5px solid var(--grid-strong);border-radius:13px;padding:14px 16px;background:#fff;cursor:pointer;user-select:none;transition:.15s}
+  .dcard:hover{border-color:var(--violet)}
+  .dq{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.05rem}
+  .dhint{font-size:.78rem;color:var(--violet);font-weight:700;margin-top:6px}
+  .da{display:none;margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--grid-strong);font-size:.92rem;color:var(--ink-soft);text-align:left}
+  .da .r{font-family:"JetBrains Mono",monospace;color:var(--ink);font-size:1.02rem;font-weight:700;display:block;margin-bottom:5px}
+  .dcard.on .da{display:block}
+  .dcard.on .dhint{display:none}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:600px){.two{grid-template-columns:1fr}}
+  .col{border:1.5px solid var(--grid-strong);border-radius:13px;padding:15px 16px;background:#fff}
+  .col.a{border-color:var(--teal)}
+  .col.b{border-color:var(--violet)}
+  .colh{font-weight:800;font-size:.98rem;margin-bottom:8px}
+  .col.a .colh{color:var(--teal)} .col.b .colh{color:var(--violet)}
+  .colf{font-family:"JetBrains Mono",monospace;font-size:1.06rem;font-weight:700;margin-bottom:8px}
+  .colt{font-size:.9rem;color:var(--ink-soft);line-height:1.65}
+  .work{border:2px dashed var(--grid-strong);border-radius:12px;background:#fff;margin-top:12px;
+    background-image:repeating-linear-gradient(transparent,transparent 33px,#EEF3F7 33px,#EEF3F7 34px);}
+  .work.h180{height:180px} .work.h220{height:220px}
+  .cliff{background:#fff;border:2px dashed var(--coral);border-radius:14px;padding:18px;margin-top:14px}
+  .cliff h4{color:var(--coral);font-weight:800;margin-bottom:6px}
+
+  .fbox{text-align:center;padding:20px 10px 16px;background:#F7F4FD;border-radius:14px;margin:14px 0}
+  .fml{display:inline-flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;
+    font-weight:700;font-size:1.45rem;color:var(--ink)}
+  .frac{display:inline-flex;flex-direction:column;align-items:center}
+  .frac .num{padding:0 12px 5px;border-bottom:3px solid var(--ink);white-space:nowrap}
+  .frac .den{padding-top:5px}
+  .rad{display:inline-flex;align-items:flex-start;color:var(--teal)}
+  .rad .sg{font-size:1.5rem;line-height:.95;margin-right:1px}
+  .rad .bd{border-top:2.5px solid var(--teal);padding:3px 3px 0 2px}
+  .step{background:#F3F6F9;border-radius:12px;padding:14px 16px;margin:10px 0;
+    font-family:"JetBrains Mono",monospace;font-size:1.05rem;line-height:2}
+  .step .lab{font-family:"Noto Sans TC",sans-serif;font-size:.86rem;color:var(--ink-soft);font-weight:700}
+  .four{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:8px}
+  @media(max-width:560px){.four{grid-template-columns:1fr}}
+  .fcard{border:1.5px solid var(--grid-strong);border-radius:13px;padding:13px 15px;background:#fff}
+  .fcard h4{font-size:1rem;font-weight:800;color:var(--violet);margin-bottom:5px}
+  .fcard p{font-size:.92rem;color:var(--ink-soft);line-height:1.7}
+  .hint{border:1.5px dashed var(--teal);border-radius:12px;padding:11px 15px;margin:12px 0;
+    cursor:pointer;background:#F2FAF8;user-select:none;transition:.15s}
+  .hint:hover{background:#E8F6F2}
+  .hint .ht{font-weight:700;color:var(--teal);font-size:.93rem}
+  .hint .ht::before{content:"＋ "}
+  .hint.on .ht::before{content:"− "}
+  .hint .hb{display:none;margin-top:10px;font-size:.94rem;line-height:1.95;color:var(--ink)}
+  .hint.on .hb{display:block}
+  .hint .hb .eq{font-family:"JetBrains Mono",monospace;font-size:1rem}
+  .ifr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+    font-size:.86em;line-height:1.15;margin:0 2px}
+  .ifr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+  .ifr>span:last-child{padding:2px 4px 0}
+  .eqline.frl{line-height:2.5}
+
+  .review{border:1.5px solid var(--gold);border-radius:12px;padding:11px 15px;margin:12px 0;background:#FFFBF1;cursor:pointer;user-select:none;transition:.15s}
+  .review:hover{background:#FDF4DE}
+  .review .rvt{font-weight:700;color:#9A6B12;font-size:.93rem}
+  .review .rvt::before{content:"▸ "}
+  .review.on .rvt::before{content:"▾ "}
+  .review .rvb{display:none;margin-top:10px;font-size:.94rem;line-height:1.95;color:var(--ink)}
+  .review.on .rvb{display:block}
+  .review .rvb .eq{font-family:"JetBrains Mono",monospace;font-size:1rem}
+  .review .rvb .lb{display:inline-block;font-size:.78rem;font-weight:800;color:#9A6B12;letter-spacing:.08em;margin-right:6px}
+
+  .upstream{background:#fff;border:1.5px solid var(--violet);border-radius:16px;padding:22px 22px 18px;margin:18px 0;box-shadow:4px 5px 0 rgba(34,48,60,.05)}
+  .upstream h2{color:var(--violet);margin-bottom:10px}
+  .upstream p{margin:0 0 10px;font-size:1rem;line-height:1.85}
+  .upstream p b{color:var(--violet)}
+
+  .sortbox{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+  .sitem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--grid-strong);border-radius:10px;padding:10px 14px;cursor:pointer;user-select:none;transition:.15s}
+  .sitem .st{font-size:.85rem;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;background:#EEF2F5;color:var(--ink-soft)}
+  .sitem.v{border-color:var(--teal);background:#F2FAF8}.sitem.v .st{background:var(--teal);color:#fff}
+  .sitem.n{border-color:var(--grid-strong);background:#F7F7F7}.sitem.n .st{background:#9AA5AE;color:#fff}
+  .count{margin-top:10px;font-size:.92rem;color:var(--ink-soft)}
+  .term{background:var(--gold-tint);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+  .term b{color:#8A5A00}
+  .linkbtn{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:10px;background:var(--violet);color:#fff;text-decoration:none;font-weight:700}
+  .qlist{margin:10px 0 0 1.2em}.qlist li{margin:6px 0}
+  .fig{margin-top:12px}.fig svg{width:100%;height:auto;display:block}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{border:1.5px solid var(--violet);background:#fff;color:var(--violet);border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem}
+  .btn.on{background:var(--violet);color:#fff}
+  .src{font-size:.82rem;color:var(--ink-soft);margin-top:8px}
+  .steps5{counter-reset:s;list-style:none;margin-top:10px}
+  .steps5 li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--grid)}
+  .steps5 li::before{content:counter(s);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--violet);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+  table.pl{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+  table.pl td,table.pl th{border:1px solid var(--grid-strong);padding:8px 10px;text-align:left;vertical-align:top;background:#fff}
+  table.pl th{background:var(--violet-tint);color:var(--violet);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><span class="hl">什麼值得記錄</span></h1>
+  <div style="background:var(--violet-tint);border:1.5px solid var(--violet);border-radius:14px;padding:15px 18px;margin-top:18px;font-weight:500">本堂重點：<b>資料分析的第一步不是計算，而是決定要記錄什麼。會變的事情才值得記錄，記錄下來的變化就是資料。</b></div>
+</header>
+
+<section class="upstream">
+  <h2>上游思想：為什麼要學這個？</h2>
+  <p>起床的時間、午餐吃什麼、手機用了多久，每天都不太一樣。這些變化平常一下子就忘了，但如果把它記下來，就能回頭看出規律：哪幾天特別晚睡、什麼時候最常拿起手機、心情跟睡眠有沒有關係。</p>
+  <p>把變化記錄下來的東西，叫做<b>資料</b>。從資料裡看出規律、說出一個有根據的故事，就是<b>資料分析</b>。籃球隊用它決定球員該從哪裡出手，商店用它決定要進多少貨，醫生用它判斷一種藥有沒有效。</p>
+  <p>資料分析的第一步不是計算，而是決定要記錄什麼。</p>
+</section>
+
+<section class="card">
+  <h2>一張投籃圖</h2>
+  <p class="desc">這張圖記錄了美國職籃球員 Stephen Curry 在 2015–16 球季的出手。</p>
+  <a class="linkbtn" href="https://www.youcubed.org/wp-content/uploads/2020/09/Basketball.pdf" target="_blank" rel="noopener">打開投籃圖</a>
+  <div class="plain" style="margin-top:14px">
+    <b>怎麼讀這張圖</b><br>
+    球場上的每一個六角形，代表一個出手的位置。<br>
+    六角形越大，代表從這個位置出手的次數越多。<br>
+    顏色代表在這個位置的命中率，比全聯盟的平均高還是低。
+  </div>
+  <div class="ask">注意到什麼？好奇什麼？這張圖在說什麼故事？</div>
+  <p class="src">圖：FiveThirtyEight，Kirk Goldsberry 製作，資料來源 NBA。</p>
+</section>
+
+<section class="card">
+  <h2>圖上有哪些東西在變</h2>
+  <p class="desc">這張圖記錄了很多次出手。每一次出手，有哪些地方不一樣？</p>
+  <div class="reveal"><div class="rq">點開看看</div><div class="ra" style="text-align:left">
+    出手的<b>位置</b>每一次都不一樣。<br>
+    每一個位置<b>出手的次數</b>不一樣：有的地方投很多次，有的地方幾乎不投。<br>
+    每一個位置的<b>命中率</b>不一樣：有的地方特別準，有的地方比較差。<br><br>
+    一張圖同時畫出了三件會變的事。
+  </div></div>
+  <div class="term"><b>變異</b>：同一件事情，每一次觀察到的結果不一樣，就說它有變異。<br>
+  變異可以發生在同一個人身上（Curry 每次出手的位置不同），也可以發生在不同的人之間（每個球員的命中率不同）。</div>
+  <p class="desc" style="margin-bottom:0">如果每一次的結果都一樣，記錄就沒有意義。一個紫色的馬克杯，它的顏色不會變，每天記錄「杯子是紫色」沒有意思；但每天早上選了哪一個杯子會變，這就值得記錄。</p>
+</section>
+
+<section class="card">
+  <h2>從世界到資料</h2>
+  <div class="fig"><svg viewBox="0 0 360 130">
+    <circle cx="55" cy="65" r="42" fill="#DCF1EE" stroke="#0E9C8B" stroke-width="2"/>
+    <text x="55" y="61" font-size="12" text-anchor="middle" fill="#22303C">真實世界</text><text x="55" y="77" font-size="11" text-anchor="middle" fill="#5B6B77">處處有變異</text>
+    <path d="M102 65 H128" stroke="#22303C" stroke-width="3" marker-end="url(#ar)"/>
+    <rect x="135" y="30" width="90" height="70" rx="6" fill="#fff" stroke="#22303C" stroke-width="1.5"/>
+    <g stroke="#C3D3E0"><line x1="135" y1="47" x2="225" y2="47"/><line x1="135" y1="64" x2="225" y2="64"/><line x1="135" y1="81" x2="225" y2="81"/><line x1="165" y1="30" x2="165" y2="100"/><line x1="195" y1="30" x2="195" y2="100"/></g>
+    <text x="180" y="118" font-size="11" text-anchor="middle" fill="#5B6B77">記錄成資料</text>
+    <path d="M232 65 H258" stroke="#22303C" stroke-width="3" marker-end="url(#ar)"/>
+    <circle cx="295" cy="58" r="24" fill="#fff" stroke="#22303C" stroke-width="4"/><line x1="312" y1="76" x2="330" y2="98" stroke="#22303C" stroke-width="6" stroke-linecap="round"/>
+    <text x="300" y="122" font-size="11" text-anchor="middle" fill="#5B6B77">分析，看見規律</text>
+    <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#22303C"/></marker></defs>
+  </svg></div>
+  <p>世界上的事情一直在變。資料只記錄了其中一部分的變化，分析資料，是透過這一部分，回頭理解世界。</p>
+  <div class="term"><b>變異的來源</b>：讓結果不一樣的原因。例如 Curry 在不同位置的命中率不一樣，來源可能是離籃框的距離、防守的人、出手的角度。</div>
+  <div class="ask">一個人每天起床的時間不一樣，變異的來源可能有哪些？</div>
+  <div class="reveal"><div class="rq">點開看看</div><div class="ra" style="text-align:left">前一天幾點睡、今天是上學日還是假日、有沒有鬧鐘、天氣冷不冷、身體累不累……<br><br>找出變異的來源，是資料分析一直在問的問題：資料為什麼長這樣？</div></div>
+</section>
+
+<section class="card">
+  <h2>哪些事情值得記錄</h2>
+  <p class="desc">假設要記錄一個人連續一週的生活。下面每一件事，點一下判斷：一週之內，它會不會變？</p>
+  <div class="sortbox" id="sortbox"><div class="sitem" data-a="v" data-why="每天都不一樣，值得記錄。"><span>每天起床的時間</span><span class="st">點一下判斷</span></div><div class="sitem" data-a="n" data-why="對同一個人來說一輩子不變。但如果記錄的是全班每個人的血型，每個人不一樣，就值得記錄了。"><span>自己的血型</span><span class="st">點一下判斷</span></div><div class="sitem" data-a="v" data-why="每一餐都不同。"><span>每一餐吃了什麼</span><span class="st">點一下判斷</span></div><div class="sitem" data-a="n" data-why="對同一個人不會變。全班的出生年份就不一樣了。"><span>出生的年份</span><span class="st">點一下判斷</span></div><div class="sitem" data-a="v" data-why="每天不同，而且一天之內也在變。"><span>一天手機螢幕亮起幾次</span><span class="st">點一下判斷</span></div><div class="sitem" data-a="n" data-why="搬家之前都不變。"><span>家裡的地址</span><span class="st">點一下判斷</span></div><div class="sitem" data-a="v" data-why="上課日和放假日可能差很多。"><span>一天走了幾步</span><span class="st">點一下判斷</span></div><div class="sitem" data-a="v" data-why="會變，而且平常很少有人注意。"><span>一天說了幾次「好累」</span><span class="st">點一下判斷</span></div><div class="sitem" data-a="n" data-why="短時間內通常不變。但不同的人喜歡的顏色不一樣。"><span>最喜歡的顏色</span><span class="st">點一下判斷</span></div><div class="sitem" data-a="v" data-why="早上、傍晚、晴天、雨天都不同。"><span>天空的顏色</span><span class="st">點一下判斷</span></div></div>
+  <div class="count" id="sortc"></div>
+  <div class="reveal"><div class="rq">為什麼血型和出生年份有時候也值得記錄？</div><div class="ra" style="text-align:left">
+    同一個人的血型一輩子不變，所以記錄一個人一週的生活時，血型不值得記。<br>
+    但如果要記錄的是全班十幾個人，每個人的血型不一樣，這時候血型就有變異了。<br><br>
+    值不值得記錄，要看記錄的是誰、記錄多久。
+  </div></div>
+  <div class="term"><b>變數</b>：一個會變、而且可以記錄下來的特徵。<br>
+  「每天起床的時間」是一個變數，「一天走了幾步」是另一個變數。投籃圖裡的位置、出手次數、命中率，是三個變數。</div>
+</section>
+
+</div>
+<script>
+document.querySelectorAll('.reveal').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('on')));
+
+document.querySelectorAll('.sitem').forEach(el=>el.addEventListener('click',()=>{
+  const st=el.querySelector('.st');
+  if(!el.classList.contains('v')&&!el.classList.contains('n')){el.classList.add(el.dataset.a);st.textContent=el.dataset.a==='v'?'會變':'不會變';
+    const w=document.createElement('div');w.style.cssText='font-size:.88rem;color:#5B6B77;margin-top:4px';w.textContent=el.dataset.why;el.querySelector('span').appendChild(document.createElement('br'));el.querySelector('span').appendChild(w);}
+  const done=document.querySelectorAll('.sitem.v,.sitem.n').length;
+  document.getElementById('sortc').textContent='已判斷 '+done+' / 10 件。';
+}));
+document.getElementById('sortc').textContent='已判斷 0 / 10 件。';
+
+</script>
+</body>
+</html>
