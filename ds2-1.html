@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<title>被記錄的生活</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{color-scheme:light only;
+    --paper:#FBFAF7;--grid:#DCE6EF;--grid-strong:#C3D3E0;--ink:#22303C;--ink-soft:#5B6B77;
+    --coral:#E8593F;--teal:#0E9C8B;--violet:#7A5CC7;--gold:#E0A32E;
+    --coral-tint:#FBE4DE;--teal-tint:#DCF1EE;--violet-tint:#EAE3F7;--gold-tint:#F8ECCF;--no:#C4574E;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;color-scheme:light only;background:#FBFAF7}
+  body{font-family:"Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--paper);
+    background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+    background-size:26px 26px;line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px 80px}
+  header{padding:50px 0 24px}
+  h1{font-size:clamp(1.9rem,6.2vw,2.7rem);font-weight:900;line-height:1.18;letter-spacing:-.01em}
+  h1 .hl{position:relative;white-space:nowrap}
+  h1 .hl::after{content:"";position:absolute;left:-2px;right:-2px;bottom:.08em;height:.34em;background:var(--gold-tint);z-index:-1;transform:rotate(-1deg)}
+  .card{background:#fff;border:1.5px solid var(--grid-strong);border-radius:16px;padding:24px 22px 26px;margin:18px 0;box-shadow:4px 5px 0 rgba(34,48,60,.05)}
+  h2{font-size:1.28rem;font-weight:800;letter-spacing:-.01em;margin-bottom:4px}
+  .desc{color:var(--ink-soft);margin:8px 0 16px;font-size:1rem}
+  .ask{background:var(--coral-tint);border-left:4px solid var(--coral);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;font-weight:500}
+  .ask::before{content:"❓ "}
+  .plain{background:#F3F6F9;border-radius:10px;padding:12px 16px;margin-top:12px;font-size:.96rem}
+  .plain b{color:var(--ink)}
+  .note{font-size:.9rem;color:var(--ink-soft);margin-top:12px;padding-left:14px;border-left:3px solid var(--gold)}
+  .route{background:var(--violet-tint);border:1.5px solid var(--violet);border-radius:14px;padding:15px 18px;margin:16px 0;font-weight:500}
+  .route b{color:var(--violet)}
+  .route .tag{display:block;font-size:.76rem;letter-spacing:.16em;color:var(--violet);font-weight:800;margin-bottom:6px}
+  svg{display:block;width:100%;height:auto}
+  .fig{background:#fff;border:1.5px solid var(--grid);border-radius:12px;padding:14px;margin-bottom:8px}
+  .toggle{display:flex;gap:8px;margin:2px 0 14px;flex-wrap:wrap}
+  .tbtn{border:1.5px solid var(--grid-strong);background:#fff;border-radius:11px;padding:8px 14px;font-weight:700;font-size:.9rem;cursor:pointer;color:var(--ink);transition:.15s;font-family:inherit}
+  .tbtn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .slider-row{display:flex;align-items:center;gap:13px;margin:8px 0}
+  .slabel{font-size:.9rem;font-weight:700;min-width:62px}
+  input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:8px;border-radius:8px;background:var(--grid-strong);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--coral);cursor:pointer;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+  input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--coral);cursor:pointer}
+  .val{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.05rem;min-width:72px;text-align:right;color:var(--coral)}
+  .readout{display:flex;flex-wrap:wrap;gap:8px 18px;font-family:"JetBrains Mono",monospace;font-size:1.02rem;margin-top:8px}
+  table{border-collapse:collapse;width:100%;font-family:"JetBrains Mono",monospace;font-size:.95rem;margin-top:10px}
+  th,td{border:1.5px solid var(--grid-strong);padding:8px 6px;text-align:center}
+  th{background:#F3F6F9;font-weight:700;font-size:.82rem}
+  .reveal{border:1.5px solid var(--grid-strong);border-radius:12px;padding:14px 16px;margin-top:14px;cursor:pointer;background:#fff;text-align:center;transition:.15s}
+  .reveal:hover{border-color:var(--violet)}
+  .rq{font-weight:700;color:var(--violet);font-size:.96rem}
+  .ra{display:none;margin-top:12px;padding-top:12px;border-top:1.5px dashed var(--grid-strong)}
+  .reveal.on .ra{display:block}
+  .reveal.on .rq{color:var(--ink-soft)}
+  .expand{font-family:"JetBrains Mono",monospace;font-size:1.02rem;line-height:2;text-align:left}
+  .expand b{color:var(--violet)}
+  .eqline{font-family:"JetBrains Mono",monospace;font-size:1.05rem;line-height:2.1;background:#F3F6F9;border-radius:10px;padding:14px 16px;margin-top:12px;overflow-x:auto}
+  .eqline .cmt{color:var(--ink-soft);font-size:.85rem;font-family:"Noto Sans TC",sans-serif}
+  .eqline b{color:var(--violet)}
+  .plus{color:var(--coral);font-weight:700}
+  .minus{color:var(--teal);font-weight:700}
+  .eqbig{font-family:"JetBrains Mono",monospace;font-size:1.14rem;font-weight:700;text-align:center;background:var(--violet-tint);border-radius:12px;padding:16px;margin-top:12px;color:var(--violet)}
+  .drill{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+  .dcard{border:1.5px solid var(--grid-strong);border-radius:13px;padding:14px 16px;background:#fff;cursor:pointer;user-select:none;transition:.15s}
+  .dcard:hover{border-color:var(--violet)}
+  .dq{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:1.05rem}
+  .dhint{font-size:.78rem;color:var(--violet);font-weight:700;margin-top:6px}
+  .da{display:none;margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--grid-strong);font-size:.92rem;color:var(--ink-soft);text-align:left}
+  .da .r{font-family:"JetBrains Mono",monospace;color:var(--ink);font-size:1.02rem;font-weight:700;display:block;margin-bottom:5px}
+  .dcard.on .da{display:block}
+  .dcard.on .dhint{display:none}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media(max-width:600px){.two{grid-template-columns:1fr}}
+  .col{border:1.5px solid var(--grid-strong);border-radius:13px;padding:15px 16px;background:#fff}
+  .col.a{border-color:var(--teal)}
+  .col.b{border-color:var(--violet)}
+  .colh{font-weight:800;font-size:.98rem;margin-bottom:8px}
+  .col.a .colh{color:var(--teal)} .col.b .colh{color:var(--violet)}
+  .colf{font-family:"JetBrains Mono",monospace;font-size:1.06rem;font-weight:700;margin-bottom:8px}
+  .colt{font-size:.9rem;color:var(--ink-soft);line-height:1.65}
+  .work{border:2px dashed var(--grid-strong);border-radius:12px;background:#fff;margin-top:12px;
+    background-image:repeating-linear-gradient(transparent,transparent 33px,#EEF3F7 33px,#EEF3F7 34px);}
+  .work.h180{height:180px} .work.h220{height:220px}
+  .cliff{background:#fff;border:2px dashed var(--coral);border-radius:14px;padding:18px;margin-top:14px}
+  .cliff h4{color:var(--coral);font-weight:800;margin-bottom:6px}
+
+  .fbox{text-align:center;padding:20px 10px 16px;background:#F7F4FD;border-radius:14px;margin:14px 0}
+  .fml{display:inline-flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;
+    font-weight:700;font-size:1.45rem;color:var(--ink)}
+  .frac{display:inline-flex;flex-direction:column;align-items:center}
+  .frac .num{padding:0 12px 5px;border-bottom:3px solid var(--ink);white-space:nowrap}
+  .frac .den{padding-top:5px}
+  .rad{display:inline-flex;align-items:flex-start;color:var(--teal)}
+  .rad .sg{font-size:1.5rem;line-height:.95;margin-right:1px}
+  .rad .bd{border-top:2.5px solid var(--teal);padding:3px 3px 0 2px}
+  .step{background:#F3F6F9;border-radius:12px;padding:14px 16px;margin:10px 0;
+    font-family:"JetBrains Mono",monospace;font-size:1.05rem;line-height:2}
+  .step .lab{font-family:"Noto Sans TC",sans-serif;font-size:.86rem;color:var(--ink-soft);font-weight:700}
+  .four{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:8px}
+  @media(max-width:560px){.four{grid-template-columns:1fr}}
+  .fcard{border:1.5px solid var(--grid-strong);border-radius:13px;padding:13px 15px;background:#fff}
+  .fcard h4{font-size:1rem;font-weight:800;color:var(--violet);margin-bottom:5px}
+  .fcard p{font-size:.92rem;color:var(--ink-soft);line-height:1.7}
+  .hint{border:1.5px dashed var(--teal);border-radius:12px;padding:11px 15px;margin:12px 0;
+    cursor:pointer;background:#F2FAF8;user-select:none;transition:.15s}
+  .hint:hover{background:#E8F6F2}
+  .hint .ht{font-weight:700;color:var(--teal);font-size:.93rem}
+  .hint .ht::before{content:"＋ "}
+  .hint.on .ht::before{content:"− "}
+  .hint .hb{display:none;margin-top:10px;font-size:.94rem;line-height:1.95;color:var(--ink)}
+  .hint.on .hb{display:block}
+  .hint .hb .eq{font-family:"JetBrains Mono",monospace;font-size:1rem}
+  .ifr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;
+    font-size:.86em;line-height:1.15;margin:0 2px}
+  .ifr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px 1px}
+  .ifr>span:last-child{padding:2px 4px 0}
+  .eqline.frl{line-height:2.5}
+
+  .review{border:1.5px solid var(--gold);border-radius:12px;padding:11px 15px;margin:12px 0;background:#FFFBF1;cursor:pointer;user-select:none;transition:.15s}
+  .review:hover{background:#FDF4DE}
+  .review .rvt{font-weight:700;color:#9A6B12;font-size:.93rem}
+  .review .rvt::before{content:"▸ "}
+  .review.on .rvt::before{content:"▾ "}
+  .review .rvb{display:none;margin-top:10px;font-size:.94rem;line-height:1.95;color:var(--ink)}
+  .review.on .rvb{display:block}
+  .review .rvb .eq{font-family:"JetBrains Mono",monospace;font-size:1rem}
+  .review .rvb .lb{display:inline-block;font-size:.78rem;font-weight:800;color:#9A6B12;letter-spacing:.08em;margin-right:6px}
+
+  .upstream{background:#fff;border:1.5px solid var(--violet);border-radius:16px;padding:22px 22px 18px;margin:18px 0;box-shadow:4px 5px 0 rgba(34,48,60,.05)}
+  .upstream h2{color:var(--violet);margin-bottom:10px}
+  .upstream p{margin:0 0 10px;font-size:1rem;line-height:1.85}
+  .upstream p b{color:var(--violet)}
+
+  .sortbox{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+  .sitem{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--grid-strong);border-radius:10px;padding:10px 14px;cursor:pointer;user-select:none;transition:.15s}
+  .sitem .st{font-size:.85rem;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;background:#EEF2F5;color:var(--ink-soft)}
+  .sitem.v{border-color:var(--teal);background:#F2FAF8}.sitem.v .st{background:var(--teal);color:#fff}
+  .sitem.n{border-color:var(--grid-strong);background:#F7F7F7}.sitem.n .st{background:#9AA5AE;color:#fff}
+  .count{margin-top:10px;font-size:.92rem;color:var(--ink-soft)}
+  .term{background:var(--gold-tint);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:12px 16px;margin:14px 0}
+  .term b{color:#8A5A00}
+  .linkbtn{display:inline-block;margin-top:10px;padding:9px 16px;border-radius:10px;background:var(--violet);color:#fff;text-decoration:none;font-weight:700}
+  .qlist{margin:10px 0 0 1.2em}.qlist li{margin:6px 0}
+  .fig{margin-top:12px}.fig svg{width:100%;height:auto;display:block}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .btn{border:1.5px solid var(--violet);background:#fff;color:var(--violet);border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer;font-family:inherit;font-size:.95rem}
+  .btn.on{background:var(--violet);color:#fff}
+  .src{font-size:.82rem;color:var(--ink-soft);margin-top:8px}
+  .steps5{counter-reset:s;list-style:none;margin-top:10px}
+  .steps5 li{counter-increment:s;position:relative;padding:8px 0 8px 40px;border-bottom:1px solid var(--grid)}
+  .steps5 li::before{content:counter(s);position:absolute;left:0;top:7px;width:28px;height:28px;border-radius:50%;background:var(--violet);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+  table.pl{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+  table.pl td,table.pl th{border:1px solid var(--grid-strong);padding:8px 10px;text-align:left;vertical-align:top;background:#fff}
+  table.pl th{background:var(--violet-tint);color:var(--violet);white-space:nowrap}
+
+  .pair{border:1.5px solid var(--grid-strong);border-radius:14px;padding:16px;margin:14px 0;background:#fff}
+  .pair h3{font-size:1.05rem;font-weight:800;margin-bottom:6px}
+  .tag{display:inline-block;font-size:.75rem;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--ink-soft);border-radius:999px;padding:1px 9px;margin-right:6px;vertical-align:2px}
+  .tag.demo{background:#9AA5AE}
+  .tag.grp{background:#7A5CC7;font-size:.78rem;vertical-align:3px;margin-right:8px}
+  .check{list-style:none;margin-top:8px}
+  .check li{padding:7px 0 7px 30px;position:relative;border-bottom:1px solid var(--grid)}
+  .check li::before{content:"✓";position:absolute;left:4px;top:6px;color:var(--teal);font-weight:900}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .stat{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:.98rem}
+  .stat span{background:#F3F6F9;border-radius:8px;padding:4px 10px}
+  .stat b{font-family:"JetBrains Mono",monospace}
+  .cap{font-size:.82rem;color:var(--ink-soft);text-align:center;margin-top:4px}
+  ol.qlist{margin:10px 0 0 1.4em}
+  .scroll{overflow-x:auto}
+  .gbox{background:#F3EFFC;border:1.5px solid #7A5CC7;border-radius:12px;padding:10px 14px;margin:10px 0 12px;font-size:.95rem}
+  .gbox b.t{color:#5B3FA8}
+  .gbox ol{margin:6px 0 0 1.3em}
+  table.data{font-size:.85rem}
+  table.data td,table.data th{padding:5px 6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1><span class="hl">被記錄的生活</span></h1>
+  <div style="background:var(--violet-tint);border:1.5px solid var(--violet);border-radius:14px;padding:15px 18px;margin-top:18px;font-weight:500">本堂重點：<b>資料不只自己在記錄，別人也在記錄。看一張圖，要問它是誰做的、用了哪些數字、少了哪些數字；自己畫圖，要讓別人不靠解釋也看得懂。</b></div>
+</header>
+<section class="card">
+  <h2>隱私權政策有多難讀</h2>
+  <div class="term"><b>隱私權政策</b>：App 或網站寫給使用者看的說明，寫明它會收集哪些資料、拿去做什麼、會不會給別的公司。安裝或註冊時按下「同意」，就是同意這份說明。</div>
+  <p class="desc" style="margin-top:0">這張圖是《紐約時報》在 2019 年分析 150 份網站和 App 的隱私權政策後畫出來的。</p>
+  <p style="margin-top:6px"><b>看原圖之前，先認識圖上的五個地方：</b></p>
+<div class="fig"><svg viewBox="0 0 360 290">
+<rect x="0" y="0" width="360" height="290" fill="#fff"/>
+<line x1="60" y1="30" x2="60" y2="220" stroke="#22303C" stroke-width="1.5"/>
+<line x1="60" y1="220" x2="300" y2="220" stroke="#22303C" stroke-width="1.5"/>
+<path d="M48 120 L48 60" stroke="#7A5CC7" stroke-width="2" marker-end="url(#ua)"/>
+<defs><marker id="ua" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#7A5CC7"/></marker></defs>
+<text x="8" y="20" font-size="11" font-weight="800" fill="#7A5CC7">① Readability score</text>
+<text x="8" y="34" font-size="10" fill="#22303C">可讀性分數，往上越難讀</text>
+<g stroke="#9AA5AE" stroke-dasharray="4 3"><line x1="60" y1="80" x2="300" y2="80"/><line x1="60" y1="125" x2="300" y2="125"/><line x1="60" y1="175" x2="300" y2="175"/></g>
+<text x="304" y="64" font-size="11" font-weight="800" fill="#7A5CC7">③</text><text x="304" y="77" font-size="9" fill="#5B6B77">專業</text><text x="304" y="88" font-size="9" fill="#5B6B77">程度</text>
+<text x="304" y="122" font-size="9" fill="#5B6B77">大學</text><text x="304" y="133" font-size="9" fill="#5B6B77">程度</text>
+<text x="304" y="172" font-size="9" fill="#5B6B77">高中</text><text x="304" y="183" font-size="9" fill="#5B6B77">程度</text>
+<circle cx="150" cy="100" r="4" fill="#22303C"/><circle cx="185" cy="140" r="4" fill="#22303C"/><circle cx="120" cy="150" r="4" fill="#22303C"/>
+<circle cx="230" cy="95" r="7" fill="none" stroke="#22303C" stroke-width="1.5"/><circle cx="230" cy="95" r="3" fill="#22303C"/>
+<text x="238" y="90" font-size="10" font-weight="700" fill="#7A5CC7">④ 公司名</text>
+<circle cx="100" cy="195" r="5" fill="#C9D1D8"/><text x="108" y="199" font-size="10" font-weight="700" fill="#7A5CC7">⑤ 書名</text>
+<text x="60" y="236" font-size="10" text-anchor="middle" fill="#5B6B77">0</text><text x="300" y="236" font-size="10" text-anchor="middle" fill="#5B6B77">40</text>
+<text x="180" y="250" font-size="11" font-weight="800" text-anchor="middle" fill="#7A5CC7">② minutes to read</text>
+<text x="180" y="264" font-size="10" text-anchor="middle" fill="#22303C">讀完要幾分鐘</text>
+<text x="8" y="282" font-size="10" fill="#5B6B77">示意圖，點的位置不是真實資料</text>
+</svg></div>
+<ol class="qlist">
+<li><b>縱軸 Readability score</b>：可讀性分數，越往上越難讀。</li>
+<li><b>橫軸 minutes to read</b>：從頭讀到尾要幾分鐘。</li>
+<li><b>右邊三條虛線</b>：由下往上是 High school（高中）、College（大學）、Professional career（專業工作者）的閱讀程度。點在哪一條線上面，就要有那個程度的閱讀能力才讀得懂。</li>
+<li><b>黑點</b>：一個網站或 App 的隱私權政策。有圈的點旁邊寫著公司名稱，例如 Facebook、Netflix。</li>
+<li><b>灰點</b>：幾本書，用來比較難度，例如《哈利波特》、霍金的《時間簡史》。</li>
+</ol>
+<a class="linkbtn" href="https://docs.google.com/slides-images-rt/ABKZSd3nugPaUsk1gvjl55CXTWyqFQ8czMdfHTTGgBBTbdhVuc0syjVLvIBdAuhGbI38D3M6gebVk4LKpP_qT5FAdQcCuftSB3kXwuoyrGPlKsTu7EA5LpoGFXMH1MQS5qP4xV6Y9ZAbSKR27wpkt-61wJ2V64NzyWxDNHQVASfetA=s2048" target="_blank" rel="noopener">打開這張圖</a><div class="ask">注意到什麼？好奇什麼？這張圖在說什麼故事？</div><div class="term"><b>資料倫理</b>：收集和使用資料時，要考慮的對錯問題。</div><div class="reveal"><div class="rq">為什麼談資料倫理，要從這張圖開始？</div><div class="ra" style="text-align:left">大部分的隱私權政策要讀十幾分鐘以上，而且要大學程度以上的閱讀能力才讀得懂。很多人沒讀就按了同意，也就不知道自己的資料被怎麼使用。<br><br>
+「同意」如果是在看不懂的情況下按的，算不算真的同意？</div></div>
+</section>
+<section class="card">
+  <h2>自己記錄自己，別人也在記錄</h2>
+
+  <p>過去幾天，每個人都在記錄自己生活裡的一件事，用資料說一個關於自己的故事。</p>
+  <p style="margin-top:10px">但對一個人的生活變化有興趣的，不只是自己。公司和政府也在收集資料：用手機、電腦、智慧音箱、App、搜尋引擎、社群網站的時候，都有資料被記錄下來，用來說一個關於這個人的故事。</p>
+
+</section>
+<section class="card">
+  <h2>街上的人讀使用條款</h2>
+  <div class="term"><b>使用條款</b>：使用一個 App 或網站之前要同意的規定，寫明使用者可以做什麼、不能做什麼，以及公司有哪些權利。</div>
+  <p class="desc" style="margin-top:0">影片裡，路上的人被請來讀一個 App 的使用條款，再說說讀完的反應（英文）。</p>
+<a class="linkbtn" href="https://www.youtube.com/watch?v=ZcjtEKNP05c" target="_blank" rel="noopener">看影片</a>  <p style="margin-top:12px">看完影片，在小組裡討論：</p>
+<ol class="qlist"><li>關於資料，學到了什麼？</li><li>讓人好奇什麼？</li><li>留下了哪些問題？</li><li>為什麼隱私是資料倫理要討論的一部分？</li><li>交出資料，換到了什麼好處？</li></ol><div class="reveal"><div class="rq">交出資料換到的好處：看看可能的例子</div><div class="ra" style="text-align:left">地圖上的塞車顏色，是從大量使用者的位置和移動速度算出來的；交出位置的人越多，路況越準。影音 App 推薦的影片越來越合胃口，也是因為記錄了看過什麼。<br><br>
+同一份資料，好處和代價常常同時存在，沒有一律該交或一律不該交的答案。</div></div>
+</section>
+<section class="card">
+  <h2><span class="tag grp">小組討論</span>分組深入一個主題</h2>
+
+<div class="gbox"><b class="t">小組討論：15 分鐘</b><br>討論內容：<ol><li>同主題的人一組，先聊影片的五個問題（約 5 分鐘）。</li><li>輪流說讀這個主題的中文整理簡報時記下的：一個讓人意外的地方、一個看不懂的地方（約 5 分鐘）。</li><li>整理要向全班報告的內容：這個主題的重點、好處和壞處、牽涉到哪些對錯的問題。</li><li>最後 2 分鐘，每個人把答案填進表單。</li></ol></div>  <p style="margin-top:10px">每個主題都有一篇文章的中文重點。每個人分到一個主題，下面是四個主題的名詞說明和重點。</p>
+<p style="margin-top:14px"><b>四個主題都會用到的名詞：</b></p><div class="term"><b>追蹤技術</b>：在使用者不一定察覺的情況下，記錄這個人在網路上或真實世界的行動，例如 Cookie、定位、廣告代碼。</div><div class="term"><b>匿名</b>：資料裡不留下名字、帳號這類認得出是誰的資訊。</div><div class="term"><b>加密</b>：把資料轉換成只有擁有「鑰匙」的人才讀得懂的樣子。傳訊息時的端對端加密，就是連提供服務的公司也看不到內容。</div><div class="term"><b>資訊安全</b>：保護資料不被偷看、竄改或弄丟的做法，例如設定密碼、定期更新軟體。</div><div class="term"><b>Cookie</b>：網站存在瀏覽器裡的一小段紀錄，用來記住這個瀏覽器來過、看過哪些頁面。網站下方常跳出的「接受 Cookie」，問的就是能不能存這段紀錄。</div><div class="plain"><b>文章重點：什麼是 Cookie</b>
+<ol class="qlist">
+<li>Cookie 是網站存在使用者裝置上的小型文字檔，像一張網路身分證加一張便利貼，讓網站記得使用者做過的選擇和行為。</li>
+<li>它幾乎參與了上網的每一件事：記住登入狀態、購物車裡的商品，也幫公司投放目標式廣告（依照瀏覽紀錄，挑出這個人最可能點的廣告）。</li>
+<li>Cookie 本身不是病毒，也不會讀取電子郵件；但它收集了瀏覽習慣，這些資料可能外洩或被偷。</li>
+<li>有些 Cookie 關掉瀏覽器就消失，有些會一直留在裝置上，長期記錄登入資訊。</li>
+<li>依用途大致分成五類：網站運作必要的、讓功能更好用的、分析使用者行為的、投放廣告的、連結社群網站的。</li>
+<li>使用者可以在瀏覽器的設定裡封鎖第三方 Cookie（不是正在看的網站，而是網頁裡的廣告商等其他公司存的 Cookie），或清除已經存下來的 Cookie。</li>
+<li>歐盟的法律規定，網站要先告知、取得同意，才能用 Cookie 收集資料，這就是網站常跳出同意視窗的原因。</li>
+</ol>
+<p class="src" style="margin-top:6px">整理自 Termly〈What Are Cookies?〉。</p></div><p style="margin:6px 0 14px"><a class="linkbtn" href="https://termly.io/resources/articles/what-are-cookies/" target="_blank" rel="noopener">原文（英文）</a></p><div class="term"><b>定位服務</b>：手機用衛星、Wi-Fi 或基地台算出目前位置的功能。地圖導航需要它，但其他 App 也可能要求使用。</div><div class="plain"><b>文章重點：Apple 的定位服務說明</b>
+<ol class="qlist">
+<li>定位服務讓手機上的 App 和網站，根據目前位置提供服務，例如找附近的咖啡店、自動調整時區。</li>
+<li>手機用衛星定位、藍牙，以及大家回傳的 Wi-Fi 熱點和基地台位置，算出自己在哪裡。</li>
+<li>每個 App 都要先得到使用者同意才能取得位置，而且可以選擇只在使用 App 時才給、或只給大概的位置。</li>
+<li>打開定位服務後，手機也會定期把行進速度、方向等資料以匿名、加密的方式傳回 Apple，用來計算路況。</li>
+<li>手機會記住常去的地點、去的時間和路線，用來提供個人化的建議。</li>
+<li>打電話求救時，不論有沒有打開定位服務，手機的位置都可能被用來協助救援。</li>
+<li>可以隨時在「設定 → 隱私權與安全性 → 定位服務」關掉，或一個一個 App 設定。</li>
+</ol>
+<p class="src" style="margin-top:6px">整理自 Apple〈Location Services &amp; Privacy〉。</p></div><p style="margin:6px 0 14px"><a class="linkbtn" href="https://www.apple.com/legal/privacy/data/en/location-services/" target="_blank" rel="noopener">原文（英文）</a></p><div class="term"><b>目標式廣告</b>：依照一個人的瀏覽、搜尋、位置等紀錄，挑出這個人最可能點的廣告。剛搜尋過球鞋，接下來到處看到球鞋廣告，就是這個原因。</div><div class="plain"><b>文章重點：目標式廣告會改變人怎麼看自己</b>
+<ol class="qlist">
+<li>美國俄亥俄州立大學的研究者，讓 188 位大學生先上網 10 分鐘，再看同一則虛構餐廳的廣告，廣告詞是「令人耳目一新的精緻美式料理」。</li>
+<li>學生被分成三組：一組被告知廣告是根據自己的瀏覽紀錄挑的，一組被告知是根據年齡、性別挑的，一組沒有任何說明。</li>
+<li>以為廣告是依瀏覽紀錄挑的學生，比較會覺得「這代表自己是有品味的人」，也比較想買這家餐廳的優惠券。</li>
+<li>以為是依年齡、性別挑的學生，購買意願沒有比較高。</li>
+<li>另一個實驗裡，看到依瀏覽紀錄挑選的環保產品廣告的人，比較覺得自己很環保，之後也比較願意捐款給環保團體。</li>
+<li>但廣告暗示的特質要說得通才有效：對戶外活動沒興趣的人，看到戶外用品廣告並不會改變想法。</li>
+<li>研究者的結論是：目標式廣告不只讓人比較想買，也可能改變人對自己的看法。</li>
+</ol>
+<p class="src" style="margin-top:6px">整理自 Ohio State News〈Targeted online ads can actually change how you view yourself〉，研究發表於 Journal of Consumer Research（2016）。</p></div><p style="margin:6px 0 14px"><a class="linkbtn" href="https://news.osu.edu/targeted-online-ads-can-actually-change-how-you-view-yourself/" target="_blank" rel="noopener">原文（英文）</a></p><div class="term"><b>監控與網路的商業模式</b>：監控是持續記錄、觀察一個人的行為；商業模式是一家公司靠什麼賺錢。很多網路服務不用付錢，公司靠的是一直收集使用者的資料，拿來投放廣告。</div><div class="plain"><b>文章重點：資訊安全專家談網路隱私</b>
+<ol class="qlist">
+<li>受訪的是資訊安全專家 Bruce Schneier，他說：「監控是網路的商業模式。」</li>
+<li>社群網站、電信公司等許多公司持續收集使用者的資料，整理、分析之後，用來賣東西給使用者。</li>
+<li>很多網路服務免費，是因為公司靠個人化廣告賺錢。他說：使用者不是顧客，而是產品。</li>
+<li>人不會對搜尋引擎說謊，搜尋引擎又什麼都記得，所以它可能比家人更了解一個人。</li>
+<li>很多人在意隱私，卻覺得無能為力：現代生活少不了手機、電子郵件和社群帳號，很難完全不用。</li>
+<li>他自己也一樣網購、用手機，只是清楚知道自己用隱私換到了什麼方便。想安全地聊天時，他會用有加密的通訊軟體。</li>
+<li>他認為個人能做的有限，真正有效的是讓更多人關心這件事，推動規則的改變。</li>
+</ol>
+<p class="src" style="margin-top:6px">整理自 Harvard Gazette〈On internet privacy, be very afraid〉（2017）。</p></div><p style="margin:6px 0 14px"><a class="linkbtn" href="https://news.harvard.edu/gazette/story/2017/08/when-it-comes-to-internet-privacy-be-very-afraid-analyst-suggests/" target="_blank" rel="noopener">原文（英文）</a></p><div class="plain"><b>各組報告：約 5 分鐘</b><br>小組討論結束後，回到全班。每組派一人報告 1 分鐘，只講這個主題最重要的一個重點；好處和壞處、對錯的問題寫在表單裡。四組報告完，全班一起想：還有什麼問題沒有答案？</div>
+</section>
+<section class="card">
+  <h2>資料倫理</h2>
+
+  <p>每一次收集或使用資料，都可以問：</p>
+<ol class="qlist"><li><b>誰</b>在收集資料？</li><li>被記錄的人<b>知道、同意</b>嗎？</li><li>資料被拿去做<b>什麼</b>？</li><li>身為看資料、用資料的人，要怎麼<b>判斷</b>別人用資料的方式對不對？</li></ol>  <p style="margin-top:12px">這些問題也適用在自己的資料計畫上。如果自己的紀錄裡出現了家人或朋友，他們知道嗎、同意被畫進明信片嗎？</p>
+<div class="ask">自己的資料計畫，這幾個問題都過得了嗎？哪一個最需要再想一想？</div>
+</section>
+
+</div>
+<script>
+
+document.querySelectorAll('.reveal').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('on')));
+document.querySelectorAll('.hint,.review').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('on')));
+document.querySelectorAll('.dcard').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('on')));
+
+
+</script>
+</body>
+</html>
