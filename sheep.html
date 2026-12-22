@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>牧羊人的記號</title>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE 安靜的圖畫書
+   IDEA 一本可以動手的牧場筆記，從早上翻到晚上
+   PICTURE 穀倉和山坡，羊走出去又走回來
+   COLOUR 草地綠為主，天空藍為輔，紅色記號
+   TYPE 楷書，跟課本的字一樣 */
+:root{color-scheme:light dark;--bg:light-dark(#dcebc9,#142019);--ink:light-dark(#1d2a1c,#eaf2e2);--panel:light-dark(#ffffff,#21322a);--line:light-dark(#a9c492,#48614f);--grass:light-dark(#2d6a35,#8fd08f);--on:light-dark(#ffffff,#10200f);--red:light-dark(#c0392b,#ff8b7b);--blue:light-dark(#1f5aa6,#8fbcff);--soft:light-dark(#eff6e6,#1a2921)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.6 "LXGW WenKai TC","BiauKai","DFKai-SB","PingFang TC",sans-serif;overflow-x:clip}
+main{max-width:980px;margin:0 auto;padding:16px 16px 120px}
+.top{display:flex;gap:8px;justify-content:flex-end}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.25;margin:10px 0 6px;text-wrap:balance}
+p{margin:6px 0 14px;max-width:34em}
+button{font:inherit;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 16px;min-height:48px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true],button.main{background:var(--grass);border-color:var(--grass);color:var(--on)}
+button:disabled{opacity:.35;cursor:default}
+.top button{min-height:44px;padding:4px 14px;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.panel{background:var(--panel);border-radius:16px;padding:16px;margin:12px 0}
+.pic{display:block;width:100%;border-radius:16px;background:#fff}
+.tall{max-height:78vh;width:auto;max-width:100%;margin:0 auto}
+.cover{width:100%;min-height:180px;border-style:dashed;font-size:24px;background:var(--soft)}
+canvas.pad{display:block;width:100%;height:240px;background:var(--panel);border:2px solid var(--line);border-radius:16px;touch-action:none}
+.scene{position:relative;height:250px;border-radius:16px;overflow:hidden}
+.scene>svg.bgd{position:absolute;inset:0;width:100%;height:100%}
+.sheep{position:absolute;bottom:26px;width:74px;height:56px;transition:left 1.3s linear;transform:translateX(-50%)}
+#v .msg:empty{display:none}
+.msg{min-height:1.7em;font-size:20px}
+.syms{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center;min-height:64px}
+.syms svg{height:52px;width:auto;flex:none}
+.big{font-size:40px;font-weight:700;line-height:1.1}
+.way{background:var(--panel);border-radius:12px;padding:6px 14px;margin:8px 0}
+.way .syms{min-height:40px}.way .syms svg{height:32px}
+.track{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+.track button{padding:0;height:66px;border-radius:50%;width:58px;justify-self:center;font-size:23px;position:relative;border-color:transparent;background:var(--soft)}
+.track .goal{border-radius:12px;border:3px solid var(--ink)}
+.track .a{border:5px solid var(--red);color:var(--red);font-weight:700}
+.track .b{border:5px dashed var(--blue);color:var(--blue);font-weight:700}
+.track small{position:absolute;right:-6px;top:-8px;font-size:15px;background:var(--panel);border-radius:8px;padding:0 4px;line-height:1.3}
+.a-t{color:var(--red);font-weight:700}.b-t{color:var(--blue);font-weight:700}
+.tries{display:grid;gap:8px}
+.tries button{text-align:start;width:100%}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.item:last-child{border:0}
+.cards{display:flex;flex-wrap:wrap;gap:10px}
+.card,.slot{width:62px;height:84px;font-size:36px;font-weight:700;padding:0;display:grid;place-items:center;border-radius:10px}
+.card{background:#fff;color:#1d2a1c;border-color:#8aa77a}
+.slot{border-style:dashed;background:var(--soft)}
+.slot.f{background:#fff;color:#1d2a1c;border-style:solid}
+.sum{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.sum b{font-size:36px;line-height:84px}
+.pl{text-align:center;font-size:16px;line-height:1.4}
+.hand{border-top:1px solid var(--line);padding:8px 0}
+.nl{width:100%;height:120px;display:block}
+.purses{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2{font-size:26px;margin:18px 0 0}
+.purse{margin:0;padding:12px}
+.area{min-height:90px;border:2px dashed var(--line)}.hint{opacity:.7}
+.coins{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px}
+.five{display:flex;gap:3px}
+.coin{padding:0;border:0;background:none;border-radius:50%;min-height:0;line-height:0;flex:none}
+.coin.k1{width:44px;height:44px}.coin.k5{width:48px;height:48px}.coin.k10{width:56px;height:56px}.coin.k50{width:60px;height:60px}
+.fix .coin.k1{width:38px;height:38px}.fix .coin.k10{width:48px;height:48px}
+@media(max-width:700px){.fix .coin.k1{width:22px;height:22px}.fix .coin.k10{width:28px;height:28px}.fix .coins{gap:3px 8px}.fix .five{gap:2px}.add{padding:4px 5px 4px 2px!important;gap:2px!important;font-size:18px!important}.add .coin{zoom:.85}}
+.coin svg{width:100%;height:100%;display:block}
+.coin[aria-pressed=true]{background:none;box-shadow:0 0 0 3px var(--red);transform:translateY(-4px)}
+.add{display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 10px;font-size:24px}
+span.coin{display:inline-block}
+.hund{display:inline-grid;place-items:center;width:110px;height:54px;border-radius:8px;background:#e9b7b4;color:#5a1916;border:3px solid #a8443e;font-weight:700;font-size:24px}
+.say{font-size:clamp(24px,4vw,34px);line-height:1.6;font-weight:700}
+footer{position:fixed;inset:auto 0 0 0;background:var(--bg);border-top:2px solid var(--line);padding:10px max(16px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;justify-content:center;align-items:center;z-index:5}
+footer button{flex:1;max-width:220px}
+#pg{min-width:64px;text-align:center}
+@media(max-height:760px){.scene{height:190px}canvas.pad{height:190px}.pic{max-height:62vh;width:auto;max-width:100%;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){.sheep{transition-duration:.01s}}
+@media(max-width:520px){.item{grid-template-columns:1fr 1fr}.item span{grid-column:1/-1}.card,.slot{width:50px;height:70px;font-size:30px}.sum b{line-height:70px;font-size:28px}.sum{gap:5px}}
+</style></head><body>
+<main><div class="top"><button id="c0">跳到 25</button><button id="c1">接近 100</button></div><div id="v"></div></main>
+<footer><button id="pv">上一頁</button><span id="pg"></span><button id="nx" class="main">下一頁</button></footer>
+<script>
+{
+const IMG=["data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNTAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjUwMCI+PHJlY3Qgd2lkdGg9IjkwMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiNiZmUxZjIiLz48Y2lyY2xlIGN4PSI3NzAiIGN5PSI3MiIgcj0iMzgiIGZpbGw9IiNmZmQzNGQiLz48cGF0aCBkPSJNMCAyMjBRMjQwIDkwIDUyMCAxNzBUOTAwIDEzMFY1MDBIMFoiIGZpbGw9IiM5Y2NjNzciLz48cGF0aCBkPSJNMCAzMzBRMzgwIDIyMCA5MDAgMjUwVjUwMEgwWiIgZmlsbD0iIzgzYjk1ZiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDkwIDE3MCkgc2NhbGUoMS4xNSkiPjxnIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTExMiA0MFExMTIgOCAxMzYgMTJRMTU0IDE4IDE0MiAzNk0xMTIgNDBWMjUwIiBmaWxsPSJub25lIiBzdHJva2U9IiM3YTRmMmEiIHN0cm9rZS13aWR0aD0iOCIvPjxwYXRoIGQ9Ik00OCAyMzhWMjAwTTc4IDIzOFYyMDAiIHN0cm9rZT0iIzVhNDYzNiIgc3Ryb2tlLXdpZHRoPSIxNCIvPjxwYXRoIGQ9Ik0zNCAyMTBRMzYgMTEwIDYyIDEwNFE5MiAxMTAgOTQgMjEwWiIgZmlsbD0iI2MyNmEzZCIvPjxwYXRoIGQ9Ik04MCAxMjhMMTEwIDE0OCIgc3Ryb2tlPSIjYzI2YTNkIiBzdHJva2Utd2lkdGg9IjE3Ii8+PGNpcmNsZSBjeD0iMTEyIiBjeT0iMTQ5IiByPSI5IiBmaWxsPSIjZjBjOWEwIi8+PGNpcmNsZSBjeD0iNjMiIGN5PSI3OCIgcj0iMjgiIGZpbGw9IiNmMGM5YTAiLz48cGF0aCBkPSJNMjAgNjZRNjQgNDggMTA4IDY2TDg4IDYwUTg0IDI4IDYyIDI4UTQyIDI4IDM4IDYwWiIgZmlsbD0iIzhhNmEzYSIvPjxjaXJjbGUgY3g9IjczIiBjeT0iODAiIHI9IjMuNCIgZmlsbD0iIzMzMyIvPjxjaXJjbGUgY3g9IjU0IiBjeT0iODAiIHI9IjMuNCIgZmlsbD0iIzMzMyIvPjxwYXRoIGQ9Ik01NyA5MlE2NCA5NyA3MSA5MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjMiLz48L2c+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQyMCAxOTApIHNjYWxlKDAuOCAwLjgpIj48ZyBmaWxsPSIjMmIyYjJiIj48cmVjdCB4PSIyMCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjMwIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iNDQiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI1MiIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjwvZz48ZyBmaWxsPSIjZmRmYmY0IiBzdHJva2U9IiNjZmM4YjQiPjxjaXJjbGUgY3g9IjIyIiBjeT0iMjciIHI9IjEzIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIyMCIgcj0iMTQiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjI2IiByPSIxMyIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMzIiIHI9IjEzIi8+PC9nPjxjaXJjbGUgY3g9IjM2IiBjeT0iMjYiIHI9IjE0IiBmaWxsPSIjZmRmYmY0Ii8+PGVsbGlwc2UgY3g9IjYyIiBjeT0iMjAiIHJ4PSI5IiByeT0iMTEiIGZpbGw9IiM0YTQwMzgiLz48Y2lyY2xlIGN4PSI2NCIgY3k9IjE3IiByPSIxLjgiIGZpbGw9IiNmZmYiLz48ZWxsaXBzZSBjeD0iNTQiIGN5PSIxMyIgcng9IjUiIHJ5PSIzIiBmaWxsPSIjNGE0MDM4Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUyMCAxNzApIHNjYWxlKDAuNzUgMC43NSkiPjxnIGZpbGw9IiMyYjJiMmIiPjxyZWN0IHg9IjIwIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iMzAiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI0NCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjUyIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPjxnIGZpbGw9IiNmZGZiZjQiIHN0cm9rZT0iI2NmYzhiNCI+PGNpcmNsZSBjeD0iMjIiIGN5PSIyNyIgcj0iMTMiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjIwIiByPSIxNCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMjYiIHI9IjEzIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIzMiIgcj0iMTMiLz48L2c+PGNpcmNsZSBjeD0iMzYiIGN5PSIyNiIgcj0iMTQiIGZpbGw9IiNmZGZiZjQiLz48ZWxsaXBzZSBjeD0iNjIiIGN5PSIyMCIgcng9IjkiIHJ5PSIxMSIgZmlsbD0iIzRhNDAzOCIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iMTciIHI9IjEuOCIgZmlsbD0iI2ZmZiIvPjxlbGxpcHNlIGN4PSI1NCIgY3k9IjEzIiByeD0iNSIgcnk9IjMiIGZpbGw9IiM0YTQwMzgiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjQwIDE4NSkgc2NhbGUoMC44IDAuOCkiPjxnIGZpbGw9IiMyYjJiMmIiPjxyZWN0IHg9IjIwIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iMzAiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI0NCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjUyIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPjxnIGZpbGw9IiNmZGZiZjQiIHN0cm9rZT0iI2NmYzhiNCI+PGNpcmNsZSBjeD0iMjIiIGN5PSIyNyIgcj0iMTMiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjIwIiByPSIxNCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMjYiIHI9IjEzIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIzMiIgcj0iMTMiLz48L2c+PGNpcmNsZSBjeD0iMzYiIGN5PSIyNiIgcj0iMTQiIGZpbGw9IiNmZGZiZjQiLz48ZWxsaXBzZSBjeD0iNjIiIGN5PSIyMCIgcng9IjkiIHJ5PSIxMSIgZmlsbD0iIzRhNDAzOCIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iMTciIHI9IjEuOCIgZmlsbD0iI2ZmZiIvPjxlbGxpcHNlIGN4PSI1NCIgY3k9IjEzIiByeD0iNSIgcnk9IjMiIGZpbGw9IiM0YTQwMzgiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzQ1IDE2NSkgc2NhbGUoMC43NSAwLjc1KSI+PGcgZmlsbD0iIzJiMmIyYiI+PHJlY3QgeD0iMjAiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSIzMCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjQ0IiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iNTIiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48L2c+PGcgZmlsbD0iI2ZkZmJmNCIgc3Ryb2tlPSIjY2ZjOGI0Ij48Y2lyY2xlIGN4PSIyMiIgY3k9IjI3IiByPSIxMyIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMjAiIHI9IjE0Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIyNiIgcj0iMTMiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjMyIiByPSIxMyIvPjwvZz48Y2lyY2xlIGN4PSIzNiIgY3k9IjI2IiByPSIxNCIgZmlsbD0iI2ZkZmJmNCIvPjxlbGxpcHNlIGN4PSI2MiIgY3k9IjIwIiByeD0iOSIgcnk9IjExIiBmaWxsPSIjNGE0MDM4Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSIxNyIgcj0iMS44IiBmaWxsPSIjZmZmIi8+PGVsbGlwc2UgY3g9IjU0IiBjeT0iMTMiIHJ4PSI1IiByeT0iMyIgZmlsbD0iIzRhNDAzOCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzNzAgMjc1KSBzY2FsZSgxLjEgMS4xKSI+PGcgZmlsbD0iIzJiMmIyYiI+PHJlY3QgeD0iMjAiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSIzMCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjQ0IiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iNTIiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48L2c+PGcgZmlsbD0iI2ZkZmJmNCIgc3Ryb2tlPSIjY2ZjOGI0Ij48Y2lyY2xlIGN4PSIyMiIgY3k9IjI3IiByPSIxMyIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMjAiIHI9IjE0Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIyNiIgcj0iMTMiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjMyIiByPSIxMyIvPjwvZz48Y2lyY2xlIGN4PSIzNiIgY3k9IjI2IiByPSIxNCIgZmlsbD0iI2ZkZmJmNCIvPjxlbGxpcHNlIGN4PSI2MiIgY3k9IjIwIiByeD0iOSIgcnk9IjExIiBmaWxsPSIjNGE0MDM4Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSIxNyIgcj0iMS44IiBmaWxsPSIjZmZmIi8+PGVsbGlwc2UgY3g9IjU0IiBjeT0iMTMiIHJ4PSI1IiByeT0iMyIgZmlsbD0iIzRhNDAzOCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0OTAgMjYyKSBzY2FsZSgxLjA1IDEuMDUpIj48ZyBmaWxsPSIjMmIyYjJiIj48cmVjdCB4PSIyMCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjMwIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iNDQiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI1MiIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjwvZz48ZyBmaWxsPSIjZmRmYmY0IiBzdHJva2U9IiNjZmM4YjQiPjxjaXJjbGUgY3g9IjIyIiBjeT0iMjciIHI9IjEzIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIyMCIgcj0iMTQiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjI2IiByPSIxMyIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMzIiIHI9IjEzIi8+PC9nPjxjaXJjbGUgY3g9IjM2IiBjeT0iMjYiIHI9IjE0IiBmaWxsPSIjZmRmYmY0Ii8+PGVsbGlwc2UgY3g9IjYyIiBjeT0iMjAiIHJ4PSI5IiByeT0iMTEiIGZpbGw9IiM0YTQwMzgiLz48Y2lyY2xlIGN4PSI2NCIgY3k9IjE3IiByPSIxLjgiIGZpbGw9IiNmZmYiLz48ZWxsaXBzZSBjeD0iNTQiIGN5PSIxMyIgcng9IjUiIHJ5PSIzIiBmaWxsPSIjNGE0MDM4Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDYyNSAyODApIHNjYWxlKDEuMSAxLjEpIj48ZyBmaWxsPSIjMmIyYjJiIj48cmVjdCB4PSIyMCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjMwIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iNDQiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI1MiIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjwvZz48ZyBmaWxsPSIjZmRmYmY0IiBzdHJva2U9IiNjZmM4YjQiPjxjaXJjbGUgY3g9IjIyIiBjeT0iMjciIHI9IjEzIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIyMCIgcj0iMTQiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjI2IiByPSIxMyIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMzIiIHI9IjEzIi8+PC9nPjxjaXJjbGUgY3g9IjM2IiBjeT0iMjYiIHI9IjE0IiBmaWxsPSIjZmRmYmY0Ii8+PGVsbGlwc2UgY3g9IjYyIiBjeT0iMjAiIHJ4PSI5IiByeT0iMTEiIGZpbGw9IiM0YTQwMzgiLz48Y2lyY2xlIGN4PSI2NCIgY3k9IjE3IiByPSIxLjgiIGZpbGw9IiNmZmYiLz48ZWxsaXBzZSBjeD0iNTQiIGN5PSIxMyIgcng9IjUiIHJ5PSIzIiBmaWxsPSIjNGE0MDM4Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDc2MCAyNjgpIHNjYWxlKDEuMDUgMS4wNSkiPjxnIGZpbGw9IiMyYjJiMmIiPjxyZWN0IHg9IjIwIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iMzAiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI0NCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjUyIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPjxnIGZpbGw9IiNmZGZiZjQiIHN0cm9rZT0iI2NmYzhiNCI+PGNpcmNsZSBjeD0iMjIiIGN5PSIyNyIgcj0iMTMiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjIwIiByPSIxNCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMjYiIHI9IjEzIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIzMiIgcj0iMTMiLz48L2c+PGNpcmNsZSBjeD0iMzYiIGN5PSIyNiIgcj0iMTQiIGZpbGw9IiNmZGZiZjQiLz48ZWxsaXBzZSBjeD0iNjIiIGN5PSIyMCIgcng9IjkiIHJ5PSIxMSIgZmlsbD0iIzRhNDAzOCIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iMTciIHI9IjEuOCIgZmlsbD0iI2ZmZiIvPjxlbGxpcHNlIGN4PSI1NCIgY3k9IjEzIiByeD0iNSIgcnk9IjMiIGZpbGw9IiM0YTQwMzgiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDQwIDM2NSkgc2NhbGUoMS40IDEuNCkiPjxnIGZpbGw9IiMyYjJiMmIiPjxyZWN0IHg9IjIwIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iMzAiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI0NCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjUyIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PC9nPjxnIGZpbGw9IiNmZGZiZjQiIHN0cm9rZT0iI2NmYzhiNCI+PGNpcmNsZSBjeD0iMjIiIGN5PSIyNyIgcj0iMTMiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjIwIiByPSIxNCIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMjYiIHI9IjEzIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIzMiIgcj0iMTMiLz48L2c+PGNpcmNsZSBjeD0iMzYiIGN5PSIyNiIgcj0iMTQiIGZpbGw9IiNmZGZiZjQiLz48ZWxsaXBzZSBjeD0iNjIiIGN5PSIyMCIgcng9IjkiIHJ5PSIxMSIgZmlsbD0iIzRhNDAzOCIvPjxjaXJjbGUgY3g9IjY0IiBjeT0iMTciIHI9IjEuOCIgZmlsbD0iI2ZmZiIvPjxlbGxpcHNlIGN4PSI1NCIgY3k9IjEzIiByeD0iNSIgcnk9IjMiIGZpbGw9IiM0YTQwMzgiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNjEwIDM3OCkgc2NhbGUoMS40NSAxLjQ1KSI+PGcgZmlsbD0iIzJiMmIyYiI+PHJlY3QgeD0iMjAiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSIzMCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjQ0IiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iNTIiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48L2c+PGcgZmlsbD0iI2ZkZmJmNCIgc3Ryb2tlPSIjY2ZjOGI0Ij48Y2lyY2xlIGN4PSIyMiIgY3k9IjI3IiByPSIxMyIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMjAiIHI9IjE0Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSIyNiIgcj0iMTMiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjMyIiByPSIxMyIvPjwvZz48Y2lyY2xlIGN4PSIzNiIgY3k9IjI2IiByPSIxNCIgZmlsbD0iI2ZkZmJmNCIvPjxlbGxpcHNlIGN4PSI2MiIgY3k9IjIwIiByeD0iOSIgcnk9IjExIiBmaWxsPSIjNGE0MDM4Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSIxNyIgcj0iMS44IiBmaWxsPSIjZmZmIi8+PGVsbGlwc2UgY3g9IjU0IiBjeT0iMTMiIHJ4PSI1IiByeT0iMyIgZmlsbD0iIzRhNDAzOCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3NTUgMzYyKSBzY2FsZSgxLjM1IDEuMzUpIj48ZyBmaWxsPSIjMmIyYjJiIj48cmVjdCB4PSIyMCIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjxyZWN0IHg9IjMwIiB5PSIzOCIgd2lkdGg9IjUiIGhlaWdodD0iMTYiIHJ4PSIyIi8+PHJlY3QgeD0iNDQiIHk9IjM4IiB3aWR0aD0iNSIgaGVpZ2h0PSIxNiIgcng9IjIiLz48cmVjdCB4PSI1MiIgeT0iMzgiIHdpZHRoPSI1IiBoZWlnaHQ9IjE2IiByeD0iMiIvPjwvZz48ZyBmaWxsPSIjZmRmYmY0IiBzdHJva2U9IiNjZmM4YjQiPjxjaXJjbGUgY3g9IjIyIiBjeT0iMjciIHI9IjEzIi8+PGNpcmNsZSBjeD0iMzYiIGN5PSIyMCIgcj0iMTQiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjI2IiByPSIxMyIvPjxjaXJjbGUgY3g9IjM2IiBjeT0iMzIiIHI9IjEzIi8+PC9nPjxjaXJjbGUgY3g9IjM2IiBjeT0iMjYiIHI9IjE0IiBmaWxsPSIjZmRmYmY0Ii8+PGVsbGlwc2UgY3g9IjYyIiBjeT0iMjAiIHJ4PSI5IiByeT0iMTEiIGZpbGw9IiM0YTQwMzgiLz48Y2lyY2xlIGN4PSI2NCIgY3k9IjE3IiByPSIxLjgiIGZpbGw9IiNmZmYiLz48ZWxsaXBzZSBjeD0iNTQiIGN5PSIxMyIgcng9IjUiIHJ5PSIzIiBmaWxsPSIjNGE0MDM4Ii8+PC9nPjwvc3ZnPg==","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgNDUwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjQ1MCI+PHJlY3Qgd2lkdGg9IjkwMCIgaGVpZ2h0PSI0NTAiIGZpbGw9IiNmZmZhZjAiLz48cGF0aCBkPSJNNTAgMTE4UTI1MCA3OCA0NTAgMTE4VDg1MCAxMTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhhNWYyYSIgc3Ryb2tlLXdpZHRoPSIyMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTUwIDExOFEyNTAgNzggNDUwIDExOFQ4NTAgMTEyIiBmaWxsPSJub25lIiBzdHJva2U9IiNkNmE5NjQiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2MCAxMDIpIj48ZWxsaXBzZSByeD0iMjQiIHJ5PSIxOSIgZmlsbD0iI2Q2YTk2NCIgc3Ryb2tlPSIjOGE1ZjJhIiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNLTE2IC05UTIgMiAxMyAxNE0tOCAtMTVRMTAgLTUgMjAgNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGE1ZjJhIiBzdHJva2Utd2lkdGg9IjQiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjcwIDk4KSI+PGVsbGlwc2Ugcng9IjI0IiByeT0iMTkiIGZpbGw9IiNkNmE5NjQiIHN0cm9rZT0iIzhhNWYyYSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTS0xNiAtOVEyIDIgMTMgMTRNLTggLTE1UTEwIC01IDIwIDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhhNWYyYSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDM4MCAxMDcpIj48ZWxsaXBzZSByeD0iMjQiIHJ5PSIxOSIgZmlsbD0iI2Q2YTk2NCIgc3Ryb2tlPSIjOGE1ZjJhIiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNLTE2IC05UTIgMiAxMyAxNE0tOCAtMTVRMTAgLTUgMjAgNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGE1ZjJhIiBzdHJva2Utd2lkdGg9IjQiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDkwIDEyNSkiPjxlbGxpcHNlIHJ4PSIyNCIgcnk9IjE5IiBmaWxsPSIjZDZhOTY0IiBzdHJva2U9IiM4YTVmMmEiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0tMTYgLTlRMiAyIDEzIDE0TS04IC0xNVExMCAtNSAyMCA2IiBmaWxsPSJub25lIiBzdHJva2U9IiM4YTVmMmEiIHN0cm9rZS13aWR0aD0iNCIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg2MDAgMTM2KSI+PGVsbGlwc2Ugcng9IjI0IiByeT0iMTkiIGZpbGw9IiNkNmE5NjQiIHN0cm9rZT0iIzhhNWYyYSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTS0xNiAtOVEyIDIgMTMgMTRNLTggLTE1UTEwIC01IDIwIDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhhNWYyYSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcxMCAxMzEpIj48ZWxsaXBzZSByeD0iMjQiIHJ5PSIxOSIgZmlsbD0iI2Q2YTk2NCIgc3Ryb2tlPSIjOGE1ZjJhIiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNLTE2IC05UTIgMiAxMyAxNE0tOCAtMTVRMTAgLTUgMjAgNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGE1ZjJhIiBzdHJva2Utd2lkdGg9IjQiLz48L2c+PHJlY3QgeD0iNjAiIHk9IjI3MCIgd2lkdGg9Ijc4MCIgaGVpZ2h0PSIxMzAiIHJ4PSI1OCIgZmlsbD0iI2I5ODM1MCIgc3Ryb2tlPSIjN2E0ZjJhIiBzdHJva2Utd2lkdGg9IjYiLz48ZWxsaXBzZSBjeD0iODAwIiBjeT0iMzM1IiByeD0iMzQiIHJ5PSI2MCIgZmlsbD0iI2UyYjk4NSIgc3Ryb2tlPSIjN2E0ZjJhIiBzdHJva2Utd2lkdGg9IjYiLz48ZWxsaXBzZSBjeD0iODAwIiBjeT0iMzM1IiByeD0iMTciIHJ5PSIzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYjk4MzUwIiBzdHJva2Utd2lkdGg9IjUiLz48cGF0aCBkPSJNMTcwIDI5MkwxNzUgMzc2IiBzdHJva2U9IiM0YTJjMTQiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNzQgMjkyTDI3OSAzNzYiIHN0cm9rZT0iIzRhMmMxNCIgc3Ryb2tlLXdpZHRoPSIxMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTM3OCAyOTJMMzgzIDM3NiIgc3Ryb2tlPSIjNGEyYzE0IiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNNDgyIDI5Mkw0ODcgMzc2IiBzdHJva2U9IiM0YTJjMTQiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik01ODYgMjkyTDU5MSAzNzYiIHN0cm9rZT0iIzRhMmMxNCIgc3Ryb2tlLXdpZHRoPSIxMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTY5MCAyOTJMNjk1IDM3NiIgc3Ryb2tlPSIjNGEyYzE0IiBzdHJva2Utd2lkdGg9IjExIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=","data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MDAgMzAwIiB3aWR0aD0iOTAwIiBoZWlnaHQ9IjMwMCI+PHJlY3Qgd2lkdGg9IjkwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmZmZhZjAiLz48cGF0aCBkPSJNNjAgODBWMjIwIiBzdHJva2U9IiNiMDNhMmUiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMDAgODBWMjIwIiBzdHJva2U9IiNiMDNhMmUiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xNDAgODBWMjIwIiBzdHJva2U9IiNiMDNhMmUiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xODAgODBWMjIwIiBzdHJva2U9IiNiMDNhMmUiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yMjAgODBWMjIwIiBzdHJva2U9IiNiMDNhMmUiIHN0cm9rZS13aWR0aD0iMTMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0yNjUgMTUwSDMyN00zMDcgMTMwTDMyNyAxNTBMMzA3IDE3MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2E4YTc4IiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxnIHN0cm9rZT0iI2M5OGY2MiIgZmlsbD0iI2YzY2RhNiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIzNzIiIHk9Ijg2IiB3aWR0aD0iMjUiIGhlaWdodD0iMTAwIiByeD0iMTIiLz48cmVjdCB4PSIzOTkiIHk9IjYyIiB3aWR0aD0iMjUiIGhlaWdodD0iMTIwIiByeD0iMTIiLz48cmVjdCB4PSI0MjYiIHk9IjU0IiB3aWR0aD0iMjUiIGhlaWdodD0iMTI4IiByeD0iMTIiLz48cmVjdCB4PSI0NTMiIHk9IjY4IiB3aWR0aD0iMjUiIGhlaWdodD0iMTEyIiByeD0iMTIiLz48cmVjdCB4PSI0ODQiIHk9IjEzNiIgd2lkdGg9IjI1IiBoZWlnaHQ9Ijg2IiByeD0iMTIiIHRyYW5zZm9ybT0icm90YXRlKDM4IDQ5NiAyMDApIi8+PHBhdGggZD0iTTM3MiAxNjRINDc4VjIxMFE0NzQgMjUyIDQyNiAyNTRRMzc2IDI1MiAzNzIgMjEwWiIvPjwvZz48cGF0aCBkPSJNMzc2IDE2Nkg0NzQiIHN0cm9rZT0iI2YzY2RhNiIgc3Ryb2tlLXdpZHRoPSIxMCIvPjxwYXRoIGQ9Ik01NzAgMTUwSDYzMk02MTIgMTMwTDYzMiAxNTBMNjEyIDE3MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2E4YTc4IiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik02ODAgMjEwTDc2MiA5MEw4NDQgMjEwIiBmaWxsPSJub25lIiBzdHJva2U9IiNiMDNhMmUiIHN0cm9rZS13aWR0aD0iMTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg=="];
+const $=(s,r=document)=>r.querySelector(s),v=$('#v');
+const h=(s)=>{v.innerHTML=s};
+const on=(s,f)=>{$(s,v).onclick=f};
+let cls=0,pi=0;
+// 手寫板
+function pad(id,store){
+  const c=$('#'+id,v),x=c.getContext('2d');let cur=null;
+  const draw=()=>{const r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;c.width=r.width*d;c.height=r.height*d;x.scale(d,d);x.lineWidth=5;x.lineCap=x.lineJoin='round';x.strokeStyle=getComputedStyle(document.body).color;
+    store.forEach(s=>{x.beginPath();s.forEach((p,i)=>i?x.lineTo(p[0]*r.width,p[1]*r.height):x.moveTo(p[0]*r.width,p[1]*r.height));if(s.length<2)x.lineTo(s[0][0]*r.width+.1,s[0][1]*r.height);x.stroke()})};
+  const pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+  c.onpointerdown=e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){ }cur=[pt(e)];store.push(cur);draw()};
+  c.onpointermove=e=>{if(cur){cur.push(pt(e));draw()}};
+  c.onpointerup=c.onpointercancel=()=>{cur=null};
+  $('#'+id+'u',v).onclick=()=>{store.pop();draw()};
+  $('#'+id+'c',v).onclick=()=>{store.length=0;draw()};
+  const ro=new ResizeObserver(draw);ro.observe(c);
+}
+const padH=(id,l)=>`<canvas class="pad" id="${id}" role="img" aria-label="${l}"></canvas><div class="row"><button id="${id}u">退一筆</button><button id="${id}c">全部擦掉</button></div>`;
+// 記號
+const S={
+ 1:'<svg viewBox="0 0 14 60"><path d="M7 6V54" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>',
+ 5:'<svg viewBox="0 0 56 60"><path d="M6 42L28 16L50 42" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ 10:'<svg viewBox="0 0 46 60"><path d="M7 8L39 52M39 8L7 52" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>'};
+const syms=a=>[...a].sort((p,q)=>q-p).map(n=>S[n]).join('');
+const sheepSvg='<svg viewBox="0 0 74 56" width="74" height="56"><g fill="#2b2b2b"><rect x="20" y="38" width="5" height="16" rx="2"/><rect x="30" y="38" width="5" height="16" rx="2"/><rect x="44" y="38" width="5" height="16" rx="2"/><rect x="52" y="38" width="5" height="16" rx="2"/></g><g fill="#fdfbf4" stroke="#cfc8b4"><circle cx="22" cy="27" r="13"/><circle cx="36" cy="20" r="14"/><circle cx="50" cy="26" r="13"/><circle cx="36" cy="32" r="13"/></g><circle cx="36" cy="26" r="14" fill="#fdfbf4"/><ellipse cx="62" cy="20" rx="9" ry="11" fill="#4a4038"/><circle cx="64" cy="17" r="1.8" fill="#fff"/><ellipse cx="54" cy="13" rx="5" ry="3" fill="#4a4038"/></svg>';
+// ---- 狀態
+const st={m1:[],m2:[],open2:false,open3:false,w:[{t:8,cur:[],ways:[]},{t:38,cur:[],ways:[]}],
+ fl:null,tr:{goal:25,max:6,mv:[],msg:''},at:{n:17,seen:{},done:[]},so:{},
+ cd:{hand:[6,0,4,8,3,2],slot:[null,null,null,null],ways:[],edit:false,msg:''}};
+const newFlock=()=>{const n=6+Math.floor(Math.random()*4);st.fl={n,out:0,back:0,miss:Math.floor(Math.random()*3),ph:'out',msg:'每走出去一隻，你想怎麼記？'};st.m1.length=0};
+newFlock();
+// ---- 頁面
+function pAsk(){h(`<h1>羊都在嗎？</h1><p>以前還沒有數字。牧羊人早上把羊放出去，晚上羊回來，他怎麼知道羊有沒有少？</p><img class="pic" src="${IMG[0]}" alt="牧羊人看著山坡上的一群羊">`)}
+function pPlay(){
+ const f=st.fl,night=f.ph!=='out';
+ h(`<h1>你來當牧羊人</h1><p>不能用數字喔。想一個辦法記下來。</p>
+ <div class="scene" id="sc"><svg class="bgd" viewBox="0 0 900 250" preserveAspectRatio="xMidYMax slice"><rect width="900" height="250" fill="${night?'#25335e':'#a9d8f0'}"/><circle cx="450" cy="55" r="26" fill="${night?'#f3ecc8':'#ffd34d'}"/><path d="M0 170Q230 90 470 160T900 110V250H0Z" fill="${night?'#2f5a3c':'#8cc46a'}"/><path d="M0 205Q400 180 900 200V250H0Z" fill="${night?'#234a30':'#6fae4e'}"/></svg><div id="fl"></div>
+ <svg style="position:absolute;left:0;bottom:0;height:190px" viewBox="0 0 170 190"><path d="M0 70L75 14L150 70V190H0Z" fill="#b5483a"/><path d="M-6 74L75 12L156 74" fill="none" stroke="#6b2a22" stroke-width="10"/><rect x="42" y="100" width="66" height="90" fill="#4a1f19"/></svg>
+ <svg style="position:absolute;right:0;bottom:0;height:210px" viewBox="0 0 170 210"><path d="M0 210Q30 40 170 20V210Z" fill="${night?'#1b3d27':'#4f9140'}"/></svg></div>
+ <div class="row"><button class="main" id="go"></button><button id="re">重新開始</button></div><div class="msg" id="mg" aria-live="polite"></div>${padH('p1','把你的記號畫在這裡')}`);
+ const go=$('#go',v),mg=$('#mg',v);
+ const lab=()=>{mg.textContent=f.msg;go.disabled=f.ph==='end';go.textContent=f.ph==='out'?'放一隻羊出去':f.ph==='dusk'?'天黑了，叫羊回來':f.ph==='back'?'回來一隻':'去山上找找看'};
+ const walk=(a,b)=>{const d=document.createElement('div');d.className='sheep';d.innerHTML=sheepSvg;d.style.left=a+'%';if(b<a)d.firstChild.style.transform='scaleX(-1)';$('#fl',v).append(d);d.getBoundingClientRect();d.style.left=b+'%';setTimeout(()=>d.remove(),1400)};
+ go.onclick=()=>{
+  if(f.ph==='out'){f.out++;walk(9,95);if(f.out===f.n){f.ph='wait';go.disabled=true;setTimeout(()=>{f.ph='dusk';f.msg='羊都出去了。';if(st.fl===f&&cur()===pPlay)pPlay()},1500);return}}
+  else if(f.ph==='dusk'){f.ph='back';f.msg='每回來一隻，你的記號要怎麼辦？';pPlay();return}
+  else if(f.ph==='back'){if(f.back<f.n-f.miss){f.back++;walk(95,9)}else{f.ph='ask';f.msg='沒有羊再走過來了。羊都回來了嗎？你怎麼知道？'}}
+  else if(f.ph==='ask'){f.ph='end';f.msg=f.miss?`找到了！山上還有${f.miss===1?'一隻':'兩隻'}羊。跟你的記號一樣嗎？`:'山上沒有羊了。跟你的記號一樣嗎？';for(let i=0;i<f.miss;i++)setTimeout(()=>{if(cur()===pPlay)walk(95,9)},i*500)}
+  lab()};
+ if(f.ph==='wait')f.ph='dusk';
+ lab();on('#re',()=>{newFlock();pPlay()});pad('p1',st.m1)}
+function pRope(){h(`<h1>有的牧羊人這樣記</h1><p>先說說看，大家剛剛用了哪些辦法？</p>${st.open2?`<img class="pic tall" src="${IMG[1]}" alt="繩子打結和木頭上的刻痕">`:'<button class="cover" id="o">打開來看</button>'}`);if(!st.open2)on('#o',()=>{st.open2=true;pRope()})}
+function pFive(){h(`<h1>五條線擠在一起，很難認</h1><div class="panel"><div class="syms">${S[1].repeat(5)}</div></div><p>你會怎麼改，讓人一看就知道是五？</p>${padH('p2','畫出你的記號')}${st.open3?`<img class="pic" src="${IMG[2]}" alt="五條線、一隻手，變成屋頂的記號">`:'<button class="cover" id="o">看看別人怎麼改</button>'}`);if(!st.open3)on('#o',()=>{st.open3=true;pFive()});pad('p2',st.m2)}
+function pWrite(){
+ const w=st.w[cls],sum=w.cur.reduce((a,b)=>a+b,0),ks=cls?[10,5,1]:[5,1];
+ h(`<h1>${w.t} 隻羊，可以怎麼寫？</h1><div class="row"><button id="mi" aria-label="少一隻">−</button><span class="big">${w.t}</span><button id="pl" aria-label="多一隻">＋</button></div>
+ <div class="panel" style="color:var(--red)"><div class="syms">${syms(w.cur)}</div></div>
+ <div class="row">${ks.map(k=>`<button data-k="${k}" aria-label="加上代表${k}的記號"><span class="syms" style="min-height:0">${S[k].replace('<svg','<svg style="height:38px"')}</span></button>`).join('')}<button id="bk">拿掉一個</button><button id="cl">重寫</button></div>
+ <div class="msg">現在是 ${sum}</div><button class="main" id="kp" ${sum===w.t?'':'disabled'}>留下這個寫法</button>
+ ${w.ways.map(a=>`<div class="way"><div class="syms">${syms(a)}</div>用了 ${a.length} 個記號</div>`).join('')}
+ ${w.ways.length?`<p>${cls?`我們寫 ${w.t}，只用了 ${String(w.t).length} 個數字。為什麼可以這麼短？`:'哪一種寫法，你一看就知道是多少？'}</p>`:''}`);
+ v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(w.cur.length<60)w.cur.push(+b.dataset.k);pWrite()});
+ const set=t=>{w.t=t;w.cur=[];w.ways=[];pWrite()};
+ $('#mi',v).disabled=w.t<=1;$('#pl',v).disabled=w.t>=(cls?99:20);
+ on('#mi',()=>set(w.t-1));on('#pl',()=>set(w.t+1));on('#bk',()=>{w.cur.pop();pWrite()});on('#cl',()=>{w.cur=[];pWrite()});
+ on('#kp',()=>{const k=[...w.cur].sort().join();if(!w.ways.some(a=>[...a].sort().join()===k))w.ways.push([...w.cur]);w.cur=[];pWrite()})}
+function pTrack(){
+ const t=st.tr,pos=t.mv.length?t.mv[t.mv.length-1]:0,who=t.mv.length%2,end=pos===t.goal,nm=i=>i?'<span class="b-t">乙隊（藍）</span>':'<span class="a-t">甲隊（紅）</span>';
+ h(`<h1>剛剛你們是怎麼跳的？</h1><p>再跳一次給大家看。哪一步最難決定？</p>
+ <div class="row"><span>終點</span>${[20,25,30].map(g=>`<button data-g="${g}" aria-pressed="${g===t.goal}">${g}</button>`).join('')}<span>一次最多</span>${[3,6].map(g=>`<button data-m="${g}" aria-pressed="${g===t.max}">${g} 格</button>`).join('')}</div>
+ <div class="panel track">${Array.from({length:t.goal},(_,i)=>{const n=i+1,j=t.mv.indexOf(n);return`<button data-n="${n}" class="${n===t.goal?'goal ':''}${j<0?'':j%2?'b':'a'}">${n}${j<0?'':`<small>+${n-(j?t.mv[j-1]:0)}</small>`}</button>`}).join('')}</div>
+ <div class="msg" aria-live="polite">${t.msg||(end?`${nm(1-who)}到 ${t.goal} 了。從哪一步開始，就知道會到？`:`換${nm(who)}`)}</div>
+ <div class="row"><button id="un" ${t.mv.length?'':'disabled'}>退一步</button><button id="rs">重新跳</button></div>`);
+ t.msg='';
+ v.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const d=+b.dataset.n-pos;if(end)return;if(d>0&&d<=t.max)t.mv.push(+b.dataset.n);else t.msg=`一次只能往前跳 1 到 ${t.max} 格`;pTrack()});
+ v.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{t.goal=+b.dataset.g;t.mv=[];pTrack()});
+ v.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{t.max=+b.dataset.m;t.mv=[];pTrack()});
+ on('#un',()=>{t.mv.pop();pTrack()});on('#rs',()=>{t.mv=[];pTrack()})}
+function pStop(){
+ const a=st.at,row=k=>{const p=a.n+k,d=25-p;if(d<0)return'';let r=`對方加 ${k}，到 ${p}。`;if(a.seen[k])r+=d===0?'對方先到 25 了！':d<=6?`我加 ${d}，就到 25。`:`還差 ${d}，一次跳不到。`;else r+='那我呢？';return`<button data-k="${k}">${r}</button>`};
+ h(`<h1>停在哪裡，就一定會到 25？</h1><p>我停在這裡，換對方跳。他加 1 到 6 都有可能，每一種都試試看。</p>
+ <div class="row"><button id="mi" aria-label="往前一格">−</button><span class="big">我停在 ${a.n}</span><button id="pl" aria-label="往後一格">＋</button></div>
+ <div class="tries">${[1,2,3,4,5,6].map(row).join('')}</div>
+ ${a.done.length?`<div class="panel">試過的：${a.done.map(d=>`<div>${d[0]}：${d[1]?'每一種我都跳得到 25':'有時候跳不到，或對方先到'}</div>`).join('')}</div>`:''}`);
+ const set=n=>{a.n=n;a.seen={};pStop()};$('#mi',v).disabled=a.n<=1;$('#pl',v).disabled=a.n>=24;
+ on('#mi',()=>set(a.n-1));on('#pl',()=>set(a.n+1));
+ v.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{a.seen[b.dataset.k]=1;const all=[1,2,3,4,5,6].filter(k=>a.n+k<=25);if(all.every(k=>a.seen[k])&&!a.done.some(d=>d[0]===a.n)){a.done.push([a.n,a.n===18]);a.done.sort((x,y)=>x[0]-y[0])}pStop()})}
+function pLuck(){
+ const it=['上次的遊戲：骰子丟到幾','上次的遊戲：要刪掉哪幾個數字','今天的遊戲：這一步加多少','今天的遊戲：對方加多少'];
+ h(`<h1>靠運氣，還是自己選？</h1><p>選選看，再說說你為什麼這樣想。</p><div class="panel">${it.map((t,i)=>`<div class="item"><span>${t}</span>${['運氣','選擇'].map((o,j)=>`<button data-i="${i}" data-j="${j}" aria-pressed="${st.so[i]===j}">${o}</button>`).join('')}</div>`).join('')}</div>`);
+ v.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{st.so[b.dataset.i]=+b.dataset.j;pLuck()})}
+function pCards(){
+ const c=st.cd,d=c.slot.map(i=>i===null?null:c.hand[i]),full=d.every(x=>x!==null),A=d[0]*10+d[1],B=d[2]*10+d[3],T=A+B;
+ const key=[...c.hand].sort().join(''),grp=[...new Set(c.ways.map(w=>w[2]))].reverse().sort((p,q)=>(q===key)-(p===key));
+ const sl=i=>`<button class="slot ${d[i]===null?'':'f'}" data-s="${i}" aria-label="${i%2?'個位':'十位'}">${d[i]===null?'':d[i]}</button>`;
+ const col=(i,t)=>`<div class="pl">${sl(i)}${t}</div>`;
+ h(`<h1>這手牌，可以怎麼排？</h1><p>六張選四張，排成兩個數，加起來接近 100。10 這張牌當作 0。${c.edit?'點牌可以換數字。':''}</p>
+ <div class="cards">${c.hand.map((n,i)=>`<button class="card" data-c="${i}" ${c.slot.includes(i)&&!c.edit?'disabled':''}>${n}</button>`).join('')}</div>
+ <div class="row"><button id="ed" aria-pressed="${c.edit}">${c.edit?'改好了':'換成我們的牌'}</button><button id="rn">隨便翻六張</button></div>
+ <div class="panel sum">${col(0,'十位')}${col(1,'個位')}<b>+</b>${col(2,'十位')}${col(3,'個位')}<b>${full?'= '+T:''}</b></div>
+ <div class="msg" aria-live="polite">${c.msg||(full?`離 100 差 ${Math.abs(100-T)}`:'點一張牌放進去，再點一次拿回來')}</div>
+ <button class="main" id="kp" ${full&&d[0]&&d[2]?'':'disabled'}>留下這個排法</button>
+ ${c.ways.length?`<div class="panel"><svg class="nl" viewBox="0 0 900 120" preserveAspectRatio="none"></svg>${grp.map(g=>`<div class="hand"><b>${g===key?'這手牌':'之前的牌'}　${g.split('').join(' ')}</b>${c.ways.filter(w=>w[2]===g).map(w=>`<div>${w[0]} + ${w[1]} = ${w[0]+w[1]}，差 ${Math.abs(100-w[0]-w[1])}</div>`).join('')}</div>`).join('')}</div><button id="cw">清掉全部排法</button><p>你怎麼決定哪張放十位？</p>`:''}`);
+ c.msg='';
+ const s=$('.nl',v);if(s){const dr=()=>{const W=s.clientWidth;if(!W)return;s.setAttribute('viewBox',`0 0 ${W} 120`);const x=n=>24+(Math.max(60,Math.min(140,n))-60)/80*(W-48),k={};let o=`<path d="M12 84H${W-12}" stroke="currentColor" stroke-width="3"/>`;for(let n=60;n<=140;n+=20)o+=`<path d="M${x(n)} ${n===100?70:78}V92" stroke="currentColor" stroke-width="${n===100?5:2}"/><text x="${x(n)}" y="113" text-anchor="middle" fill="currentColor" font-size="17" font-weight="${n===100?700:400}">${n}</text>`;c.ways.forEach(w=>{const n=w[0]+w[1];k[n]=(k[n]||0)+1;const j=k[n]-1;if(n<60||n>140)o+=`<path d="${n<60?'M12 72l12-8v16z':`M${W-12} 72l-12-8v16z`}" style="fill:var(${w[2]===key?'--red':'--blue'})"/>`;else o+=`<circle cx="${x(n)+Math.floor(j/5)*13}" cy="${72-j%5*14}" r="6" style="fill:var(${w[2]===key?'--red':'--blue'})"/>`});s.innerHTML=o};const ro=new ResizeObserver(dr);ro.observe(s)}
+ const wipe=()=>{c.slot=[null,null,null,null]};if($('#cw',v))on('#cw',()=>{c.ways=[];pCards()});
+ v.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;if(c.edit){c.hand[i]=(c.hand[i]+1)%10;wipe()}else{const e=c.slot.indexOf(null);if(e>=0){c.slot[e]=i;if(e%2===0&&c.hand[i]===0)c.msg='0 放在十位，就不是兩位數了'}}pCards()});
+ v.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{c.slot[+b.dataset.s]=null;pCards()});
+ on('#ed',()=>{c.edit=!c.edit;c.slot=[null,null,null,null];pCards()});
+ on('#rn',()=>{const k=Array.from({length:40},(_,i)=>i%10);c.hand=Array.from({length:6},()=>k.splice(Math.floor(Math.random()*k.length),1)[0]);wipe();c.edit=false;pCards()});
+ on('#kp',()=>{const p=[Math.max(A,B),Math.min(A,B),key];if(c.ways.some(w=>w[0]===p[0]&&w[1]===p[1]&&w[2]===key))c.msg='這個排法留過了';else{c.ways.push(p);st.bl=money(p[0],p[1])}c.slot=[null,null,null,null];pCards()})}
+// ---- 零錢
+const C10='<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29.5" fill="#8d959c"/><circle cx="30" cy="30" r="27" fill="#e4e9ec"/><circle cx="30" cy="30" r="22.5" fill="#d2d9de" stroke="#8d959c" stroke-width="1"/><text x="30" y="34" text-anchor="middle" font-size="26" font-weight="700" fill="#2c343b" font-family="sans-serif">10</text><text x="30" y="48" text-anchor="middle" font-size="12" fill="#2c343b">元</text></svg>',
+C1='<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29.5" fill="#8a4d22"/><circle cx="30" cy="30" r="27" fill="#e0a06a"/><circle cx="30" cy="30" r="22.5" fill="#d9965e" stroke="#8a4d22" stroke-width="1"/><text x="30" y="34" text-anchor="middle" font-size="26" font-weight="700" fill="#3d1d08" font-family="sans-serif">1</text><text x="30" y="48" text-anchor="middle" font-size="12" fill="#3d1d08">元</text></svg>';
+const C5='<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29.5" fill="#8b8480"/><circle cx="30" cy="30" r="27" fill="#d5cfca"/><circle cx="30" cy="30" r="22.5" fill="#c4bdb7" stroke="#8b8480" stroke-width="1"/><text x="30" y="34" text-anchor="middle" font-size="26" font-weight="700" fill="#2f2a27" font-family="sans-serif">5</text><text x="30" y="48" text-anchor="middle" font-size="12" fill="#2f2a27">元</text></svg>',C50='<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29.5" fill="#9a7a12"/><circle cx="30" cy="30" r="27" fill="#f0d25a"/><circle cx="30" cy="30" r="22.5" fill="#e3c143" stroke="#9a7a12" stroke-width="1"/><text x="30" y="34" text-anchor="middle" font-size="26" font-weight="700" fill="#4a3800" font-family="sans-serif">50</text><text x="30" y="48" text-anchor="middle" font-size="12" fill="#4a3800">元</text></svg>';
+const CN={50:C50,10:C10,5:C5,1:C1},KS=[50,10,5,1],money=(a,b)=>({a,b,c:{100:0,50:0,10:0,5:0,1:0},ways:[],msg:''});
+const EX=[[1,5,5],[1,10,10],[5,2,10],[10,5,50],[10,10,100],[50,2,100]],NU={2:'兩',5:'五',10:'十'};
+st.bl=money(38,25);
+const pile=(k,n,tap)=>{let o='';for(let i=0;i<n;i+=5)o+='<span class="five">'+Array.from({length:Math.min(5,n-i)},()=>k===100?'<span class="hund">100 元</span>':tap?`<button class="coin k${k}" data-out="${k}" aria-label="拿掉一個 ${k} 元">${CN[k]}</button>`:`<span class="coin k${k}">${CN[k]}</span>`).join('')+'</span>';return o?`<div class="coins">${o}</div>`:''};
+function pMoney(){
+ const b=st.bl,c=b.c,all=[100,...KS],sum=all.reduce((t,k)=>t+k*c[k],0);
+ const pre=[[38,25],[47,36]];if(!pre.some(p=>p[0]===b.a&&p[1]===b.b))pre.push([b.a,b.b]);
+ const fix=n=>`<div class="panel purse"><b class="big">${n} 元</b>${pile(10,Math.floor(n/10))}${pile(1,n%10)}</div>`;
+ const txt=w=>all.filter(k=>w[k]).map(k=>`${w[k]} ${k===100?'張':'個'} ${k} 元`).join('、'),cnt=w=>all.reduce((t,k)=>t+w[k],0);
+ h(`<h1>合起來，可以怎麼湊？</h1>
+ <div class="row">${pre.map(p=>`<button data-p="${p}" aria-pressed="${p[0]===b.a&&p[1]===b.b}">${p[0]} + ${p[1]}</button>`).join('')}</div>
+ <div class="purses fix">${fix(b.a)}${fix(b.b)}</div>
+ <h2>自己湊</h2><p>點一個零錢放進來。再點放進來的零錢，可以拿掉。</p>
+ <div class="row">${KS.map(k=>`<button class="add" data-add="${k}" aria-label="放一個 ${k} 元">＋<span class="coin k${k}">${CN[k]}</span></button>`).join('')}</div>
+ <div class="panel area">${sum?all.map(k=>pile(k,c[k],1)).join(''):'<span class="hint">這裡是空的</span>'}</div>
+ <div class="row">${EX.filter(e=>c[e[0]]>=e[1]).map(e=>`<button data-ex="${e}">${NU[e[1]]}個 ${e[0]} 元，換一${e[2]===100?'張':'個'} ${e[2]} 元</button>`).join('')}</div>
+ <div class="msg" aria-live="polite">${b.msg}</div>
+ <div class="row"><button class="main" id="kp" ${sum?'':'disabled'}>留下這個湊法</button><button id="po">把上面的零錢倒下來</button><button id="z">清空</button></div>
+ ${b.ways.map(w=>`<div class="way"><b>${w.s} 元</b>：${txt(w.c)}<br>用了 ${cnt(w.c)} 個零錢，${w.s===100?'剛好 100 元':w.s<100?`離 100 元還差 ${100-w.s} 元`:`比 100 元多 ${w.s-100} 元`}</div>`).join('')}
+ ${b.ways.length>1?'<p>哪幾種是一樣多錢？哪一種，你一看就知道是多少？</p>':''}`);
+ b.msg='';
+ const act=(q,f)=>v.querySelectorAll(q).forEach(x=>x.onclick=()=>{f(x.dataset);pMoney()});
+ act('[data-p]',d=>{const[p,q]=d.p.split(',').map(Number);st.bl=money(p,q)});
+ act('[data-add]',d=>{if(c[d.add]<40)c[d.add]++});act('[data-out]',d=>{c[d.out]--});
+ act('[data-ex]',d=>{const e=d.ex.split(',').map(Number);c[e[0]]-=e[1];c[e[2]]++});
+ const clr=()=>all.forEach(k=>c[k]=0);
+ act('#po',()=>{clr();c[10]=Math.floor(b.a/10)+Math.floor(b.b/10);c[1]=b.a%10+b.b%10});act('#z',clr);
+ act('#kp',()=>{if(b.ways.some(w=>all.every(k=>w.c[k]===c[k])))b.msg='這個湊法留過了';else b.ways.unshift({s:sum,c:{...c}})})}
+function pEnd(){h(`<h1>今天的數學</h1><div class="panel"><p class="say">${cls?'數可以拆成幾個十和幾個一。十個一，可以換成一個十。拆開、換一換、再合起來，算法有很多種，答案都一樣。同一個數字，放在十位和放在個位，大小不一樣。':'先想好要去哪裡，再決定這一步怎麼走。有些遊戲靠運氣，有些遊戲想清楚就找得到方法。'}</p></div><p class="say" style="font-weight:400">${cls?'寫一句話或畫一個圖：今天你用了哪一種方法算加法？':'寫一句話或畫一個圖：今天你找到什麼方法？'}</p>`)}
+const P=[[pAsk,pPlay,pRope,pFive,pWrite,pTrack,pStop,pLuck,pEnd],[pAsk,pPlay,pRope,pFive,pWrite,pCards,pMoney,pEnd]];
+function cur(){return P[cls][pi]}
+function show(top){cur()();[0,1].forEach(i=>$('#c'+i).setAttribute('aria-pressed',i===cls));$('#pg').textContent=(pi+1)+' / '+P[cls].length;$('#pv').disabled=!pi;$('#nx').disabled=pi===P[cls].length-1;if(top)scrollTo(0,0)}
+$('#pv').onclick=()=>{if(pi){pi--;show(1)}};$('#nx').onclick=()=>{if(pi<P[cls].length-1){pi++;show(1)}};
+[0,1].forEach(i=>$('#c'+i).onclick=()=>{if(cls!==i){cls=i;if(pi>4)pi=5;show(1)}});
+show();
+}
+</script></body></html>
