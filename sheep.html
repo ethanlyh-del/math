@@ -38,7 +38,8 @@ canvas.pad{display:block;width:100%;height:240px;background:var(--panel);border:
 .field button[aria-pressed=true]{background:#ffffff59}
 .field button[aria-pressed=true] svg{opacity:.4}
 .marks{display:flex;flex-wrap:wrap;gap:6px 0;min-height:86px;align-content:center}
-.marks svg{width:50px;height:44px;flex:none}
+.marks svg{width:50px;height:44px;flex:none;display:block}.marks svg.tally{width:92px;margin-right:14px}.marks .off{opacity:.2}
+.field.night{background:#2f4a6b}
 .wood{background:#c08a55;border:4px solid #7a4f2a}
 .syms{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center;min-height:64px}
 .syms svg{height:52px;width:auto;flex:none}
@@ -151,20 +152,25 @@ const MK={
  繩結:{n:'打一個結',f:()=>'<svg viewBox="0 0 50 44"><path d="M0 22H50" stroke="#8a5f2a" stroke-width="13"/><path d="M0 22H50" stroke="#d6a964" stroke-width="9"/><ellipse cx="25" cy="22" rx="15" ry="13" fill="#d6a964" stroke="#8a5f2a" stroke-width="3"/><path d="M14 16Q26 22 33 31M20 11Q31 17 38 25" fill="none" stroke="#8a5f2a" stroke-width="3"/></svg>'},
  刻痕:{n:'刻一刀',f:()=>'<svg viewBox="0 0 50 44"><path d="M23 6L27 38" stroke="#3f2410" stroke-width="8" stroke-linecap="round"/></svg>'},
  畫線:{n:'畫一條線',f:()=>'<svg viewBox="0 0 50 44"><path d="M25 5V39" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>'}};
-st.mk={k:'石頭',on:[]};
+const mk0=k=>({k,ph:'out',on:[],come:[],home:[],miss:[]});st.mk=mk0('石頭');
+const five=(n,b)=>{let o='';for(let i=0;i<n;i+=5){const c=Math.min(5,n-i);o+=`<svg class="tally" viewBox="0 0 92 44" aria-hidden="true">${Array.from({length:c},(_,j)=>`<path d="${j<4?`M${16+j*18} 5V39`:'M4 34L86 10'}" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" opacity="${i+j<b?.2:1}"/>`).join('')}</svg>`}return o};
 function pRope(){
  const m=st.mk,N=12;
  if(!st.open2){h(`<h1>羊和記號</h1><p>先說說看，大家剛剛用了哪些辦法？</p><button class="cover" id="o">打開來看</button>`);on('#o',()=>{st.open2=true;pRope()});return}
- h(`<h1>羊和記號</h1><p>選一種記號。點一隻羊，就${MK[m.k].n}。點錯了，再點一次那隻羊。</p>
+ const out=m.ph==='out',b=m.home.length,wait=!out&&b===m.come.length,list=out?Array.from({length:N},(_,i)=>i):m.come,done=out?m.on:m.home;
+ const msg=out?(m.on.length?'羊走出去了幾隻？只看記號，你知道嗎？':''):!wait?(m.ph==='found'?'找到了！山上還有羊，也帶牠回家。':'回來一隻，就有一個記號變淡。'):m.ph==='back'?'沒有羊再走過來了。羊都回來了嗎？你怎麼知道？':m.miss.length?'這次羊都回來了嗎？你怎麼知道？':'山上沒有羊了。跟你的記號一樣嗎？';
+ h(`<h1>${out?'早上，羊出去了':'天黑了，羊回來了'}</h1><p>${out?`選一種記號。點一隻羊，讓牠走出去，就${MK[m.k].n}。`:'點一隻羊，讓牠進羊圈。'}點錯了，再點一次。</p>
  <div class="row">${Object.keys(MK).map(k=>`<button data-mk="${k}" aria-pressed="${k===m.k}">${k}</button>`).join('')}</div>
- <div class="field">${Array.from({length:N},(_,i)=>`<button data-sh="${i}" aria-pressed="${m.on.includes(i)}" aria-label="第 ${i+1} 隻羊">${sheepSvg}</button>`).join('')}</div>
- <div class="panel marks ${m.k==='刻痕'?'wood':''}" aria-label="記號">${m.on.map((_,i)=>MK[m.k].f(i)).join('')}</div>
- <div class="row"><button id="z">重新記</button></div>
- ${m.on.length?`<p>${m.on.length===N?'每隻羊都有記號了。':''}只看記號，不看羊，你知道記了幾隻嗎？換一種記號，會變多或變少嗎？</p>`:''}
+ <div class="field ${out?'':'night'}">${list.map((i,n)=>`<button data-sh="${i}" aria-pressed="${done.includes(i)}" aria-label="第 ${n+1} 隻羊">${sheepSvg}</button>`).join('')}</div>
+ <div class="panel marks ${m.k==='刻痕'?'wood':''}" aria-label="記號">${m.k==='畫線'?five(m.on.length,b):m.on.map((_,i)=>`<span class="${i<b?'off':''}">${MK[m.k].f(i)}</span>`).join('')}</div>
+ <div class="msg" aria-live="polite">${msg}</div>
+ <div class="row">${out?`<button class="main" id="dk" ${m.on.length>2?'':'disabled'}>天黑了，叫羊回來</button>`:m.ph==='back'?`<button class="main" id="fd" ${wait?'':'disabled'}>去山上找找看</button>`:''}<button id="z">重新開始</button></div>
  `);
  v.querySelectorAll('[data-mk]').forEach(x=>x.onclick=()=>{m.k=x.dataset.mk;pRope()});
- v.querySelectorAll('[data-sh]').forEach(x=>x.onclick=()=>{const i=+x.dataset.sh,j=m.on.indexOf(i);j<0?m.on.push(i):m.on.splice(j,1);pRope()});
- on('#z',()=>{m.on=[];pRope()});if($('#bo',v))on('#bo',()=>{st.book=true;pRope()})}
+ v.querySelectorAll('[data-sh]').forEach(x=>x.onclick=()=>{const i=+x.dataset.sh,j=done.indexOf(i);j<0?done.push(i):done.splice(j,1);pRope()});
+ if($('#dk',v))on('#dk',()=>{const a=[...m.on];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}m.miss=a.splice(0,Math.floor(Math.random()*3));m.come=a;m.ph='back';pRope();scrollTo(0,0)});
+ if($('#fd',v))on('#fd',()=>{m.come=[...m.come,...m.miss];m.ph='found';pRope()});
+ on('#z',()=>{st.mk=mk0(m.k);pRope()});if($('#bo',v))on('#bo',()=>{st.book=true;pRope()})}
 function pFive(){h(`<h1>五條線擠在一起，很難認</h1><div class="panel"><div class="syms">${S[1].repeat(5)}</div></div><p>你會怎麼改，讓人一看就知道是五？</p>${padH('p2','畫出你的記號')}${st.open3?`<img class="pic" src="${IMG[2]}" alt="五條線、一隻手，變成屋頂的記號">`:'<button class="cover" id="o">看看別人怎麼改</button>'}`);if(!st.open3)on('#o',()=>{st.open3=true;pFive()});pad('p2',st.m2)}
 function pWrite(){
  const w=st.w[cls],sum=w.cur.reduce((a,b)=>a+b,0),ks=cls?[10,5,1]:[5,1];
